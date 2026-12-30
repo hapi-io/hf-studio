@@ -1,0 +1,58 @@
+<%
+  const resolvedBrandImage = typeof brandImage === 'string' && brandImage.trim()
+    ? brandImage.trim()
+    : '/assets/hf-studio-logo.png';
+  const resolvedSiteName = typeof ogSiteName === 'string' && ogSiteName.trim()
+    ? ogSiteName.trim()
+    : 'HF Studio';
+  const resolvedCode = typeof errorCode !== 'undefined' && errorCode !== null && String(errorCode).trim()
+    ? String(errorCode).trim()
+    : '';
+  const resolvedHeading = typeof heading === 'string' && heading.trim()
+    ? heading.trim()
+    : 'Something went wrong';
+  const resolvedMessage = typeof message === 'string' && message.trim()
+    ? message.trim()
+    : 'An unexpected error occurred. Please try again later.';
+  const resolvedPrimaryHref = typeof primaryUrl === 'string' && primaryUrl.trim()
+    ? primaryUrl.trim()
+    : '/';
+  const resolvedPrimaryLabel = typeof primaryLabel === 'string' && primaryLabel.trim()
+    ? primaryLabel.trim()
+    : 'Go to Home';
+  const resolvedSecondaryHref = typeof secondaryUrl === 'string' && secondaryUrl.trim()
+    ? secondaryUrl.trim()
+    : '';
+  const resolvedSecondaryLabel = typeof secondaryLabel === 'string' && secondaryLabel.trim()
+    ? secondaryLabel.trim()
+    : '';
+%>
+<%- include('../layouts/head', {
+  title,
+  ogSiteName: resolvedSiteName,
+  brandImage: resolvedBrandImage,
+}) %>
+
+<div class="error-shell" data-page="error"<% if (typeof statusCode !== 'undefined' && statusCode) { %> data-status="<%= statusCode %>"<% } %>>
+  <%- include('./auth-brand-link', {
+    linkClass: 'error-brand-link',
+    logoClass: 'error-brand-logo',
+    brandImage: resolvedBrandImage,
+  }) %>
+
+  <main class="error-main" aria-labelledby="error-heading">
+    <% if (resolvedCode) { %>
+      <p class="error-code"><%= resolvedCode %></p>
+    <% } %>
+    <h1 id="error-heading" class="error-heading"><%= resolvedHeading %></h1>
+    <p class="error-description"><%= resolvedMessage %></p>
+    <div class="error-actions">
+      <a class="error-btn error-btn--primary" href="<%= resolvedPrimaryHref %>"><%= resolvedPrimaryLabel %></a>
+      <% if (resolvedSecondaryHref && resolvedSecondaryLabel) { %>
+        <a class="error-btn error-btn--secondary" href="<%= resolvedSecondaryHref %>"><%= resolvedSecondaryLabel %></a>
+      <% } %>
+    </div>
+  </main>
+</div>
+
+<%- include('../layouts/foot') %>

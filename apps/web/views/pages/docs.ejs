@@ -1,0 +1,299 @@
+<%- include('../layouts/head', {
+  title,
+  metaDescription,
+  ogSiteName: 'HF Studio',
+  brandImage: '/assets/hf-studio-logo.png',
+  cssScope: 'docs',
+}) %>
+
+<div
+  class="docs-shell"
+  data-docs-root
+  data-docs-theme="dark"
+  data-active-slug="<%= activeArticle.slug %>"
+>
+  <a class="docs-skip-link" href="#docs-main-content">Skip to main content</a>
+
+  <!-- Mobile top bar (shown below 960px) -->
+  <header class="docs-mobile-bar" aria-label="Documentation mobile header">
+    <div class="docs-mobile-bar-left">
+      <button
+        type="button"
+        class="docs-icon-btn docs-mobile-menu-btn"
+        data-docs-drawer-open
+        aria-label="Open documentation navigation"
+        aria-expanded="false"
+        aria-controls="docs-sidebar"
+      >
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 5.5h14M3 10h14M3 14.5h14" />
+        </svg>
+      </button>
+
+      <a class="docs-brand-link" href="/docs">
+        <img src="/assets/hf-studio-logo.png" alt="" width="22" height="22" class="docs-brand-logo" />
+        <span class="docs-brand-text">HF Studio</span>
+      </a>
+    </div>
+
+    <div class="docs-mobile-bar-actions">
+      <button
+        type="button"
+        class="docs-theme-btn"
+        data-docs-theme-toggle
+        aria-label="Switch color mode"
+        aria-pressed="false"
+      >
+        <svg class="docs-theme-icon docs-theme-icon--sun" width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10" cy="10" r="3.5" />
+          <path d="M10 2.2v1.8M10 16v1.8M2.2 10H4M16 10h1.8M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M15.5 4.5l-1.3 1.3M5.8 14.2l-1.3 1.3" />
+        </svg>
+        <svg class="docs-theme-icon docs-theme-icon--moon" width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16.2 12.6A6.5 6.5 0 0 1 7.4 3.8a6.8 6.8 0 1 0 8.8 8.8Z" />
+        </svg>
+        <span class="docs-theme-label" data-docs-theme-label>Dark</span>
+      </button>
+
+      <button
+        type="button"
+        class="docs-icon-btn"
+        data-docs-search-open
+        aria-label="Search documentation"
+        aria-haspopup="dialog"
+        aria-controls="docs-search-modal"
+      >
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <circle cx="8.8" cy="8.8" r="5.5" />
+          <path d="m13 13 4 4" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="docs-drawer-backdrop" data-docs-drawer-backdrop hidden></div>
+
+  <!-- Left Navigation Sidebar -->
+  <aside id="docs-sidebar" class="docs-sidebar" data-docs-sidebar aria-label="Documentation navigation">
+    <div class="docs-sidebar-head">
+      <div class="docs-identity-row">
+        <a class="docs-brand-link" href="/docs" aria-label="HF Studio Documentation Home">
+          <img src="/assets/hf-studio-logo.png" alt="HF Studio" width="24" height="24" class="docs-brand-logo" />
+          <span class="docs-brand-text">HF Studio</span>
+        </a>
+
+        <div class="docs-identity-actions">
+          <button
+            type="button"
+            class="docs-theme-btn"
+            data-docs-theme-toggle
+            aria-label="Switch color mode"
+            aria-pressed="false"
+            title="Toggle Dark / Light color mode"
+          >
+            <svg class="docs-theme-icon docs-theme-icon--sun" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+              <circle cx="10" cy="10" r="3.5" />
+              <path d="M10 2.2v1.8M10 16v1.8M2.2 10H4M16 10h1.8M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M15.5 4.5l-1.3 1.3M5.8 14.2l-1.3 1.3" />
+            </svg>
+            <svg class="docs-theme-icon docs-theme-icon--moon" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16.2 12.6A6.5 6.5 0 0 1 7.4 3.8a6.8 6.8 0 1 0 8.8 8.8Z" />
+            </svg>
+            <span class="docs-theme-label" data-docs-theme-label>Dark</span>
+          </button>
+
+          <button
+            type="button"
+            class="docs-icon-btn docs-drawer-close-btn"
+            data-docs-drawer-close
+            aria-label="Close navigation menu"
+          >
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+              <path d="M5 5l10 10M15 5L5 15" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="docs-search-trigger"
+        data-docs-search-open
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-controls="docs-search-modal"
+      >
+        <svg class="docs-search-trigger-icon" width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <circle cx="8.8" cy="8.8" r="5.5" />
+          <path d="m13 13 4 4" />
+        </svg>
+        <span class="docs-search-trigger-text">Search docs...</span>
+        <kbd class="docs-search-kbd" aria-hidden="true">Ctrl K</kbd>
+      </button>
+    </div>
+
+    <nav class="docs-nav-scroll" aria-label="Documentation categories">
+      <% for (const category of navigationTree) { %>
+        <div class="docs-nav-group">
+          <h2 class="docs-nav-heading"><%= category.label %></h2>
+          <ul class="docs-nav-list">
+            <% for (const item of category.articles) { %>
+              <% const isCurrentArticle = item.slug === activeArticle.slug; %>
+              <li class="docs-nav-item">
+                <a
+                  href="/docs/<%= item.slug %>"
+                  class="docs-nav-link<%= isCurrentArticle ? ' is-active' : '' %>"
+                  <% if (isCurrentArticle) { %>aria-current="page"<% } %>
+                ><%= item.navLabel %></a>
+                <% if (isCurrentArticle && item.sections.length > 0) { %>
+                  <ul class="docs-nav-sublist" aria-label="Sections in <%= item.navLabel %>">
+                    <% for (const sec of item.sections) { %>
+                      <li>
+                        <a
+                          href="#<%= sec.id %>"
+                          class="docs-nav-sublink"
+                          data-docs-sublink="<%= sec.id %>"
+                        ><%= sec.title %></a>
+                      </li>
+                    <% } %>
+                  </ul>
+                <% } %>
+              </li>
+            <% } %>
+          </ul>
+        </div>
+      <% } %>
+    </nav>
+
+    <div class="docs-sidebar-foot">
+      <a class="docs-sidebar-foot-link" href="<%= workspaceHomeUrl %>">
+        <%= currentUser ? 'Back to Workspace' : 'HF Studio Home' %>
+      </a>
+      <a class="docs-sidebar-foot-link docs-sidebar-foot-link--demo" href="/#applications">Live Demo &rarr;</a>
+    </div>
+  </aside>
+
+  <!-- Main Documentation Column + Sticky Right TOC -->
+  <div class="docs-workspace">
+    <main id="docs-main-content" class="docs-main">
+      <article class="docs-article" aria-labelledby="docs-article-title">
+        <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+          <a href="/docs">Docs</a>
+          <span class="docs-breadcrumb-sep" aria-hidden="true">/</span>
+          <span><%= activeCategory ? activeCategory.label : 'Guides' %></span>
+          <span class="docs-breadcrumb-sep" aria-hidden="true">/</span>
+          <span aria-current="page"><%= activeArticle.navLabel %></span>
+        </nav>
+
+        <header class="docs-article-header">
+          <h1 id="docs-article-title" class="docs-article-title"><%= activeArticle.title %></h1>
+          <p class="docs-article-summary"><%= activeArticle.summary %></p>
+        </header>
+
+        <% if (activeArticle.sections.length > 1) { %>
+          <nav class="docs-inline-toc" aria-label="On this page">
+            <h2 class="docs-inline-toc-title">On this page</h2>
+            <ol class="docs-inline-toc-list">
+              <% for (const sec of activeArticle.sections) { %>
+                <li>
+                  <a href="#<%= sec.id %>" data-docs-toc-link="<%= sec.id %>"><%= sec.title %></a>
+                </li>
+              <% } %>
+            </ol>
+          </nav>
+        <% } %>
+
+        <div class="docs-sections">
+          <% activeArticle.sections.forEach((sec, secIdx) => { %>
+            <section id="<%= sec.id %>" class="docs-section" aria-labelledby="heading-<%= sec.id %>">
+              <div class="docs-section-head">
+                <h2 id="heading-<%= sec.id %>" class="docs-section-title">
+                  <a class="docs-section-anchor" href="#<%= sec.id %>"><%= sec.title %></a>
+                </h2>
+              </div>
+
+              <p class="docs-section-summary"><%= sec.summary %></p>
+
+              <% if (Array.isArray(sec.steps) && sec.steps.length > 0) { %>
+                <ol class="docs-steps">
+                  <% sec.steps.forEach((stepText, stepIndex) => { %>
+                    <li class="docs-step-item">
+                      <span class="docs-step-num" aria-hidden="true"><%= stepIndex + 1 %></span>
+                      <span class="docs-step-body"><%= stepText %></span>
+                    </li>
+                  <% }) %>
+                </ol>
+              <% } %>
+
+              <% if (sec.tip) { %>
+                <aside class="docs-tip" aria-label="Helpful tip">
+                  <span class="docs-tip-label">Tip</span>
+                  <p class="docs-tip-text"><%= sec.tip %></p>
+                </aside>
+              <% } %>
+
+              <figure class="docs-illustration" aria-label="<%= sec.illustration.alt %>">
+                <div class="docs-ill-stage">
+                  <%- include('../partials/docs-illustration', {
+                    illustrationId: sec.illustration.id,
+                    illustrationAlt: sec.illustration.alt,
+                  }) %>
+                </div>
+                <figcaption class="docs-ill-caption"><%= sec.illustration.caption %></figcaption>
+              </figure>
+            </section>
+          <% }) %>
+        </div>
+
+        <nav class="docs-pager" aria-label="Article navigation">
+          <% if (prevArticle) { %>
+            <a class="docs-pager-link docs-pager-link--prev" href="/docs/<%= prevArticle.slug %>">
+              <span class="docs-pager-dir">Previous</span>
+              <span class="docs-pager-title">&larr; <%= prevArticle.navLabel %></span>
+            </a>
+          <% } else { %>
+            <span class="docs-pager-spacer"></span>
+          <% } %>
+
+          <% if (nextArticle) { %>
+            <a class="docs-pager-link docs-pager-link--next" href="/docs/<%= nextArticle.slug %>">
+              <span class="docs-pager-dir">Next</span>
+              <span class="docs-pager-title"><%= nextArticle.navLabel %> &rarr;</span>
+            </a>
+          <% } %>
+        </nav>
+      </article>
+
+      <footer class="docs-footer">
+        <span>HF Studio Official User Documentation</span>
+        <div class="docs-footer-links">
+          <a href="/">Home</a>
+          <a href="/#applications">Live Demo</a>
+          <a href="/contact">Contact</a>
+          <a href="/login">Log In</a>
+        </div>
+      </footer>
+    </main>
+
+    <% if (activeArticle.sections.length > 1) { %>
+      <aside class="docs-toc-rail" aria-label="Table of contents">
+        <div class="docs-toc-sticky">
+          <h2 class="docs-toc-title">On this page</h2>
+          <ul class="docs-toc-list">
+            <% for (const sec of activeArticle.sections) { %>
+              <li>
+                <a href="#<%= sec.id %>" class="docs-toc-link" data-docs-toc-link="<%= sec.id %>">
+                  <%= sec.title %>
+                </a>
+              </li>
+            <% } %>
+          </ul>
+        </div>
+      </aside>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/docs-search-modal') %>
+
+<script id="hf-docs-search-index" type="application/json"><%- serializedSearchIndex %></script>
+<script type="module" src="/static/js/pages/docs.js?v=22.1.0"></script>
+<%- include('../layouts/foot') %>

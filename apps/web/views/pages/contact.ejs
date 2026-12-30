@@ -1,0 +1,124 @@
+<%- include('../layouts/head', { title, ogSiteName: 'HF Studio', brandImage: '/assets/hf-studio-logo.png' }) %>
+<%
+  const resolvedBtnStatus = typeof buttonStatus === 'string' && buttonStatus ? buttonStatus : null;
+  const resolvedBtnState = typeof buttonState === 'string' && buttonState ? buttonState : 'idle';
+%>
+
+<div class="login-shell" data-page="contact">
+  <%- include('../partials/auth-brand-link') %>
+
+  <main class="login-main login-main--contact" aria-labelledby="contact-heading">
+    <h1 id="contact-heading" class="login-heading">Send a Message</h1>
+
+    <form class="login-form" method="POST" action="/contact" data-auth-form data-inline-feedback-form novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="hidden" name="_formToken" value="<%= formToken %>" />
+      <span class="sr-only" data-auth-live aria-live="polite"><%= resolvedBtnStatus || '' %></span>
+
+      <div class="sr-honeypot" aria-hidden="true">
+        <label for="contact-company">Company</label>
+        <input id="contact-company" type="text" name="company" value="" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="login-field-group">
+        <label class="login-field-label" for="contact-name">Your Name</label>
+        <div class="login-field">
+          <svg class="login-field-icon" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="6.8" r="3.2" />
+            <path d="M3.8 16.5c.9-2.9 3.3-4.5 6.2-4.5s5.3 1.6 6.2 4.5" />
+          </svg>
+          <input
+            id="contact-name"
+            class="login-input"
+            type="text"
+            name="name"
+            value="<%= formValues.name %>"
+            placeholder="Your full name"
+            autocomplete="name"
+            minlength="2"
+            maxlength="100"
+            required
+            autofocus
+          />
+        </div>
+      </div>
+
+      <div class="login-field-group">
+        <label class="login-field-label" for="contact-email">Your Email Address</label>
+        <div class="login-field">
+          <svg class="login-field-icon" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="4.5" width="15" height="11" rx="2" />
+            <path d="m3.5 5.5 6.5 5 6.5-5" />
+          </svg>
+          <input
+            id="contact-email"
+            class="login-input"
+            type="email"
+            name="email"
+            value="<%= formValues.email %>"
+            placeholder="you@example.com"
+            autocomplete="email"
+            maxlength="254"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="login-field-group">
+        <label class="login-field-label" for="contact-subject">Subject</label>
+        <div class="login-field">
+          <svg class="login-field-icon" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="14" height="12" rx="2" />
+            <path d="M6.5 8.5h7M6.5 11.5h4.5" />
+          </svg>
+          <input
+            id="contact-subject"
+            class="login-input"
+            type="text"
+            name="subject"
+            value="<%= formValues.subject %>"
+            placeholder="How can we help?"
+            minlength="2"
+            maxlength="160"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="login-field-group">
+        <label class="login-field-label" for="contact-message">Message</label>
+        <textarea
+          id="contact-message"
+          class="login-textarea"
+          name="message"
+          placeholder="Write your message (10 to 4,000 characters)..."
+          minlength="10"
+          maxlength="4000"
+          rows="5"
+          required
+        ><%= formValues.message %></textarea>
+      </div>
+
+      <button
+        type="submit"
+        class="login-submit"
+        data-submit-btn
+        data-state="<%= resolvedBtnState %>"
+        data-idle-label="Send Message"
+        data-loading-label="Sending..."
+        data-error-label="Send failed"
+        data-success-label="Message sent"
+        data-reset-delay-ms="3000"
+        data-success-cooldown-ms="3400"
+        aria-busy="false"
+      ><%= resolvedBtnStatus || 'Send Message' %></button>
+
+      <p class="login-register-prompt">
+        Need access? <a href="/login">Log in</a>
+      </p>
+    </form>
+  </main>
+</div>
+
+<script type="module" src="/static/js/pages/auth.js"></script>
+<%- include('../layouts/foot') %>

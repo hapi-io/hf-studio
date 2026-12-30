@@ -1,0 +1,196 @@
+<%- include('../layouts/head', { title, isAdminConsole: true }) %>
+
+<div class="workspace-shell">
+  <%- include('../partials/admin-sidebar', { activeNav }) %>
+  <div class="ws-drawer-scrim" data-ws-drawer-scrim hidden></div>
+
+  <main class="ws-main">
+    <header class="ws-header">
+      <div class="ws-header-lead">
+        <button
+          type="button"
+          class="ws-mobile-nav-btn"
+          data-ws-drawer-toggle
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+            <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="ws-header-title-wrap">
+          <nav class="ws-breadcrumbs" aria-label="Breadcrumb">
+            <a href="/admin">Admin Console</a>
+            <span>/</span>
+            <a href="/admin/registration-requests">Registration Requests</a>
+            <span>/</span>
+            <span>@<%= requestItem.username %></span>
+          </nav>
+          <h1 class="ws-page-title">
+            <%= requestItem.displayName %>
+            <span class="status-tag <%= requestItem.status === 'pending' ? 'status-tag--pending' : requestItem.status === 'approved' ? 'status-tag--active' : 'status-tag--disabled' %>">
+              <%= requestItem.status %>
+            </span>
+          </h1>
+          <p class="ws-page-subtitle">
+            <code class="site-code">@<%= requestItem.username %></code> · <%= requestItem.email %>
+          </p>
+        </div>
+      </div>
+      <div class="ws-header-actions">
+        <a class="site-btn site-btn--secondary" href="/admin/registration-requests">Back to Requests</a>
+      </div>
+    </header>
+
+    <div class="ws-content">
+      <div class="adm-container">
+        <% if (error) { %>
+          <div class="adm-notice adm-notice--error" role="alert">
+            <div class="adm-notice-main">
+              <svg class="adm-notice-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.35" />
+                <path d="M8 5v3.6M8 11h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+              <span><%= error %></span>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (success) { %>
+          <div class="adm-notice adm-notice--success" role="status">
+            <div class="adm-notice-main">
+              <svg class="adm-notice-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.35" />
+                <path d="M5.5 8.1L7.2 9.8L10.7 6.3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span><%= success %></span>
+            </div>
+          </div>
+        <% } %>
+
+        <div class="adm-detail-grid">
+          <section class="adm-surface" aria-labelledby="reg-summary-heading">
+            <div class="adm-surface-head">
+              <h2 id="reg-summary-heading" class="adm-surface-title">Request Details</h2>
+            </div>
+            <dl class="adm-dl adm-dl--surface">
+              <div class="adm-dl-row">
+                <dt>Display Name</dt>
+                <dd><%= requestItem.displayName %></dd>
+              </div>
+              <div class="adm-dl-row">
+                <dt>Username</dt>
+                <dd><span class="adm-handle">@<%= requestItem.username %></span></dd>
+              </div>
+              <div class="adm-dl-row">
+                <dt>Email</dt>
+                <dd><%= requestItem.email %></dd>
+              </div>
+              <div class="adm-dl-row">
+                <dt>Status</dt>
+                <dd>
+                  <span class="adm-state <%= requestItem.status === 'pending' ? 'adm-state--pending' : requestItem.status === 'approved' ? 'adm-state--approved' : 'adm-state--rejected' %>">
+                    <%= requestItem.status === 'pending' ? 'Pending' : requestItem.status === 'approved' ? 'Approved' : 'Rejected' %>
+                  </span>
+                </dd>
+              </div>
+              <div class="adm-dl-row">
+                <dt>Submitted</dt>
+                <dd class="adm-timestamp"><%= new Date(requestItem.createdAt).toISOString().slice(0, 16).replace('T', ' ') %> UTC</dd>
+              </div>
+              <% if (requestItem.reviewedAt) { %>
+                <div class="adm-dl-row">
+                  <dt>Reviewed</dt>
+                  <dd>
+                    <span class="adm-timestamp"><%= new Date(requestItem.reviewedAt).toISOString().slice(0, 16).replace('T', ' ') %> UTC</span>
+                    <% if (requestItem.reviewedByUsername) { %>
+                      by <span class="adm-handle">@<%= requestItem.reviewedByUsername %></span>
+                    <% } %>
+                  </dd>
+                </div>
+              <% } %>
+              <% if (requestItem.reviewNote) { %>
+                <div class="adm-dl-row">
+                  <dt>Review Note</dt>
+                  <dd><%= requestItem.reviewNote %></dd>
+                </div>
+              <% } %>
+              <% if (requestItem.approvedUserId) { %>
+                <div class="adm-dl-row">
+                  <dt>Created User</dt>
+                  <dd><a class="adm-section-link" href="/admin/users/<%= extractUserUuid(requestItem.approvedUserId) %>">Open user account</a></dd>
+                </div>
+              <% } %>
+            </dl>
+            <p class="adm-field-note">
+              Submitted passwords are stored only as one-way scrypt hashes until review and cannot be viewed.
+            </p>
+          </section>
+
+          <div class="adm-stack">
+            <% if (requestItem.status === 'pending') { %>
+              <section class="adm-surface" aria-labelledby="reg-approve-heading">
+                <div class="adm-surface-head">
+                  <h2 id="reg-approve-heading" class="adm-surface-title">Approve Request</h2>
+                </div>
+                <p class="adm-surface-copy">
+                  Activates the account immediately with the standard <code class="adm-mono">user</code> role.
+                </p>
+                <form class="adm-form" method="POST" action="/admin/registration-requests/<%= requestItem.id %>/approve">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <div class="adm-form-actions">
+                    <button type="submit" class="site-btn site-btn--primary">Approve &amp; Activate User</button>
+                  </div>
+                </form>
+              </section>
+
+              <section class="adm-surface adm-surface--danger" aria-labelledby="reg-reject-heading">
+                <div class="adm-surface-head">
+                  <h2 id="reg-reject-heading" class="adm-surface-title adm-surface-title--danger">Reject Request</h2>
+                </div>
+                <form class="adm-form" method="POST" action="/admin/registration-requests/<%= requestItem.id %>/reject">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <div class="site-field">
+                    <label class="site-label" for="reject-review-note">Rejection Note (Optional, internal audit only)</label>
+                    <input
+                      id="reject-review-note"
+                      class="site-input"
+                      type="text"
+                      name="reviewNote"
+                      maxlength="300"
+                      placeholder="Optional reason for rejecting this request"
+                    />
+                  </div>
+                  <p class="adm-field-note">
+                    Rejecting scrubs the pending password hash and releases the username and email for future applicants.
+                  </p>
+                  <div class="adm-form-actions">
+                    <button type="submit" class="site-btn site-btn--danger">Reject Request</button>
+                  </div>
+                </form>
+              </section>
+            <% } else { %>
+              <section class="adm-surface" aria-labelledby="reg-decision-heading">
+                <div class="adm-surface-head">
+                  <h2 id="reg-decision-heading" class="adm-surface-title">Decision</h2>
+                </div>
+                <div class="adm-notice adm-notice--warning" role="status">
+                  <div class="adm-notice-main">
+                    <svg class="adm-notice-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M8 2.2L14 13H2L8 2.2Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+                      <path d="M8 6.4v3.2M8 11.4h.01" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                    </svg>
+                    <span>This registration request is already <strong><%= requestItem.status %></strong> and cannot be processed again.</span>
+                  </div>
+                </div>
+              </section>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="module" src="/static/js/components/workspaceDrawer.js"></script>
+<%- include('../layouts/foot') %>

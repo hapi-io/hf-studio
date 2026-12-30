@@ -1,0 +1,163 @@
+<%- include('../layouts/head', { title, isAdminConsole: true }) %>
+
+<div class="workspace-shell">
+  <%- include('../partials/admin-sidebar', { activeNav }) %>
+  <div class="ws-drawer-scrim" data-ws-drawer-scrim hidden></div>
+
+  <main class="ws-main">
+    <header class="ws-header">
+      <div class="ws-header-lead">
+        <button
+          type="button"
+          class="ws-mobile-nav-btn"
+          data-ws-drawer-toggle
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+            <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="ws-header-title-wrap">
+          <nav class="ws-breadcrumbs" aria-label="Breadcrumb">
+            <a href="/admin">Admin Console</a>
+            <span>/</span>
+            <a href="/admin/messages">Messages</a>
+            <span>/</span>
+            <span><%= messageItem.subject %></span>
+          </nav>
+          <h1 class="ws-page-title">
+            <%= messageItem.subject %>
+            <span class="status-tag <%= messageItem.status === 'unread' ? 'status-tag--pending' : 'status-tag--active' %>">
+              <%= messageItem.status %>
+            </span>
+          </h1>
+          <p class="ws-page-subtitle">
+            From <strong><%= messageItem.senderName %></strong> (<%= messageItem.senderEmail %>) ·
+            <%= new Date(messageItem.createdAt).toISOString().slice(0, 16).replace('T', ' ') %> UTC
+          </p>
+        </div>
+      </div>
+      <div class="ws-header-actions">
+        <a class="site-btn site-btn--secondary" href="/admin/messages">Back to Messages</a>
+      </div>
+    </header>
+
+    <div class="ws-content">
+      <div class="adm-container adm-container--narrow">
+        <% if (error) { %>
+          <div class="adm-notice adm-notice--error" role="alert">
+            <div class="adm-notice-main">
+              <svg class="adm-notice-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.35" />
+                <path d="M8 5v3.6M8 11h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+              <span><%= error %></span>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (success) { %>
+          <div class="adm-notice adm-notice--success" role="status">
+            <div class="adm-notice-main">
+              <svg class="adm-notice-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.35" />
+                <path d="M5.5 8.1L7.2 9.8L10.7 6.3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span><%= success %></span>
+            </div>
+          </div>
+        <% } %>
+
+        <section class="adm-section" aria-labelledby="message-detail-heading">
+          <div class="adm-section-head">
+            <h2 id="message-detail-heading" class="adm-section-title">Message Details</h2>
+            <div class="adm-row-actions">
+              <form method="POST" action="/admin/messages/<%= messageItem.id %>/status">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="hidden" name="returnTo" value="detail" />
+                <input type="hidden" name="status" value="<%= messageItem.status === 'unread' ? 'read' : 'unread' %>" />
+                <button type="submit" class="site-btn site-btn--secondary site-btn--sm">
+                  <%= messageItem.status === 'unread' ? 'Mark as Read' : 'Mark as Unread' %>
+                </button>
+              </form>
+              <form
+                method="POST"
+                action="/admin/messages/<%= messageItem.id %>/delete"
+                data-confirm-action-form
+                data-confirm-title="Delete Contact Message"
+                data-confirm-message="Permanently delete this message from <%= messageItem.senderName %>? This cannot be undone."
+                data-confirm-label="Delete Message"
+                data-confirm-danger="1"
+              >
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <button type="submit" class="site-btn site-btn--danger site-btn--sm">Delete Message</button>
+              </form>
+            </div>
+          </div>
+
+          <dl class="adm-dl">
+            <div class="adm-dl-row">
+              <dt>Sender</dt>
+              <dd><%= messageItem.senderName %></dd>
+            </div>
+            <div class="adm-dl-row">
+              <dt>Email</dt>
+              <dd><%= messageItem.senderEmail %></dd>
+            </div>
+            <div class="adm-dl-row">
+              <dt>Subject</dt>
+              <dd><%= messageItem.subject %></dd>
+            </div>
+            <div class="adm-dl-row">
+              <dt>Status</dt>
+              <dd>
+                <span class="adm-state <%= messageItem.status === 'unread' ? 'adm-state--unread' : 'adm-state--read' %>">
+                  <%= messageItem.status === 'unread' ? 'Unread' : 'Read' %>
+                </span>
+              </dd>
+            </div>
+            <div class="adm-dl-row">
+              <dt>Submitted</dt>
+              <dd class="adm-timestamp"><%= new Date(messageItem.createdAt).toISOString().slice(0, 16).replace('T', ' ') %> UTC</dd>
+            </div>
+            <% if (messageItem.readAt) { %>
+              <div class="adm-dl-row">
+                <dt>Marked Read</dt>
+                <dd>
+                  <span class="adm-timestamp"><%= new Date(messageItem.readAt).toISOString().slice(0, 16).replace('T', ' ') %> UTC</span>
+                  <% if (messageItem.readByUsername) { %>
+                    by <span class="adm-handle">@<%= messageItem.readByUsername %></span>
+                  <% } %>
+                </dd>
+              </div>
+            <% } %>
+          </dl>
+        </section>
+
+        <section class="adm-section" aria-labelledby="message-body-heading">
+          <div class="adm-section-head">
+            <h2 id="message-body-heading" class="adm-section-title">Message Body</h2>
+          </div>
+          <div class="adm-message-card">
+            <pre class="admin-message-body"><%= messageItem.message %></pre>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="admin-confirm-overlay" data-admin-confirm-overlay hidden role="dialog" aria-modal="true" aria-labelledby="admin-confirm-title" aria-describedby="admin-confirm-message">
+  <div class="admin-confirm-dialog">
+    <h2 id="admin-confirm-title" class="admin-confirm-title" data-admin-confirm-title>Confirm Action</h2>
+    <p id="admin-confirm-message" class="admin-confirm-message" data-admin-confirm-message>Are you sure you want to proceed?</p>
+    <div class="admin-confirm-actions">
+      <button type="button" class="site-btn site-btn--secondary site-btn--sm" data-admin-confirm-cancel>Cancel</button>
+      <button type="button" class="site-btn site-btn--danger site-btn--sm" data-admin-confirm-accept>Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/static/js/pages/admin.js?v=19.7.2"></script>
+<%- include('../layouts/foot') %>

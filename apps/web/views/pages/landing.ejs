@@ -1,0 +1,685 @@
+<%- include('../layouts/head', {
+  title,
+  metaDescription,
+  ogSiteName: 'HF Studio',
+  brandImage: '/assets/hf-studio-logo.png',
+  structuredDataJson,
+  isLanding: true,
+  allowLandingFragments: true,
+}) %>
+
+<%
+  const copyrightYear = typeof currentYear === 'number' ? currentYear : new Date().getFullYear();
+  const ecosystemApps = [
+    {
+      id: 'frame',
+      name: 'HF Frame',
+      monogram: null,
+      logoUrl: '/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png',
+      category: 'Vector & Interface Design',
+      description: 'Multi-page canvas editor with vector tools, layers, reusable components, and Web to Frame capture import.',
+      isAvailable: true,
+      statusLabel: 'Available',
+    },
+    {
+      id: 'cut',
+      name: 'HF Cut',
+      monogram: 'CU',
+      logoUrl: null,
+      category: 'Video Editing',
+      description: 'Timeline-based video cutting, track arrangement, and sequencing inside the same workspace.',
+      isAvailable: false,
+      statusLabel: 'Coming Soon',
+    },
+    {
+      id: 'deck',
+      name: 'HF Deck',
+      monogram: 'DE',
+      logoUrl: null,
+      category: 'Presentation Creation',
+      description: 'Structured slide authoring and deck organization for proposals, reviews, and talks.',
+      isAvailable: false,
+      statusLabel: 'Coming Soon',
+    },
+    {
+      id: 'sketch',
+      name: 'HF Sketch',
+      monogram: 'SK',
+      logoUrl: null,
+      category: 'Digital Drawing & Painting',
+      description: 'Freehand drawing canvases, brush strokes, and raster illustration tools.',
+      isAvailable: false,
+      statusLabel: 'Coming Soon',
+    },
+    {
+      id: 'doc',
+      name: 'HF Doc',
+      monogram: 'DO',
+      logoUrl: null,
+      category: 'Notes & Documents',
+      description: 'Long-form notes, project documentation, and structured written specs.',
+      isAvailable: false,
+      statusLabel: 'Coming Soon',
+    },
+  ];
+  const resolvedAppVersion = typeof appVersion === 'string' && appVersion.trim() ? appVersion.trim() : '';
+%>
+
+<div class="lp-page" data-stage="STAGE-19.4" data-app-version="<%= resolvedAppVersion %>">
+  <a class="lp-skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="lp-header" role="banner">
+    <div class="lp-header-inner">
+      <a class="lp-brand" href="/">
+        <img
+          class="lp-brand-mark"
+          src="/assets/hf-studio-logo.png"
+          alt="HF Studio"
+          width="24"
+          height="24"
+        />
+        <span class="lp-brand-text">HF Studio</span>
+      </a>
+
+      <nav class="lp-nav" aria-label="Primary navigation">
+        <a class="lp-nav-link" href="#overview">Overview</a>
+        <a class="lp-nav-link" href="#platform">Platform</a>
+        <a class="lp-nav-link" href="#applications">Applications</a>
+        <a class="lp-nav-link" href="#about">About</a>
+        <a class="lp-nav-link" href="/docs">Docs</a>
+        <a class="lp-nav-link" href="/contact">Contact</a>
+      </nav>
+
+      <div class="lp-header-actions">
+        <button
+          type="button"
+          class="lp-btn lp-btn--secondary lp-btn--sm"
+          data-lp-demo-open
+          aria-haspopup="dialog"
+          aria-controls="lp-demo-product-modal"
+        >Live Demo</button>
+        <a class="lp-btn lp-btn--primary lp-btn--sm" href="/login">Log In</a>
+      </div>
+
+      <button
+        type="button"
+        class="lp-menu-toggle"
+        data-lp-menu-toggle
+        aria-expanded="false"
+        aria-controls="lp-mobile-drawer"
+        aria-label="Open navigation menu"
+      >
+        <svg class="lp-menu-icon lp-menu-icon--open" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 5.5h14M3 10h14M3 14.5h14" />
+        </svg>
+        <svg class="lp-menu-icon lp-menu-icon--close" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="lp-mobile-drawer" class="lp-mobile-drawer" data-lp-mobile-drawer hidden>
+      <nav class="lp-mobile-nav" aria-label="Mobile navigation">
+        <a class="lp-mobile-link" href="#overview">Overview</a>
+        <a class="lp-mobile-link" href="#platform">Platform</a>
+        <a class="lp-mobile-link" href="#applications">Applications</a>
+        <a class="lp-mobile-link" href="#about">About</a>
+        <a class="lp-mobile-link" href="/docs">Docs</a>
+        <a class="lp-mobile-link" href="/contact">Contact</a>
+      </nav>
+      <div class="lp-mobile-actions">
+        <button
+          type="button"
+          class="lp-btn lp-btn--secondary"
+          data-lp-demo-open
+          aria-haspopup="dialog"
+          aria-controls="lp-demo-product-modal"
+        >Live Demo</button>
+        <a class="lp-btn lp-btn--primary" href="/login">Log In</a>
+        <% if (!adminExists) { %>
+          <a class="lp-btn lp-btn--secondary" href="/setup">Initial Setup</a>
+        <% } %>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="lp-main">
+    <!-- A/B. Hero: HF Studio platform positioning + multi-application workspace hub visual -->
+    <section id="overview" class="lp-hero lp-scroll-anchor" aria-labelledby="hero-heading">
+      <div class="lp-container">
+        <div class="lp-hero-layout">
+          <div class="lp-hero-copy">
+            <p class="lp-kicker">HF Studio</p>
+            <h1 id="hero-heading" class="lp-hero-title">
+              One Workspace.<br class="lp-hero-break" /> A Growing Creative Ecosystem.
+            </h1>
+            <p class="lp-hero-subtitle">
+              HF Studio brings creative applications together in one workspace, giving different kinds of creative work a place to grow.
+            </p>
+            <div class="lp-hero-actions">
+              <a class="lp-btn lp-btn--primary" href="#platform">Explore the Platform</a>
+              <button
+                type="button"
+                class="lp-btn lp-btn--secondary"
+                data-lp-demo-open
+                aria-haspopup="dialog"
+                aria-controls="lp-demo-product-modal"
+              >Open Live Demo</button>
+            </div>
+            <p class="lp-hero-meta">
+              <span>HF Frame live today</span>
+              <span aria-hidden="true">·</span>
+              <span>4 planned applications</span>
+              <% if (!adminExists) { %>
+                <span aria-hidden="true">·</span>
+                <a class="lp-inline-link" href="/setup">Initial setup</a>
+              <% } %>
+            </p>
+          </div>
+
+          <figure class="lp-hub-frame" aria-label="Simplified view of the HF Studio multi-application workspace hub">
+            <div class="lp-hub-window" aria-hidden="true">
+              <div class="lp-hub-topbar">
+                <div class="lp-hub-topbar-left">
+                  <img
+                    class="lp-hub-brand-logo"
+                    src="/assets/hf-studio-logo.png"
+                    alt=""
+                    width="16"
+                    height="16"
+                  />
+                  <span class="lp-hub-brand-name">HF Studio</span>
+                  <span class="lp-hub-sep">/</span>
+                  <span class="lp-hub-crumb">Workspace</span>
+                </div>
+                <span class="lp-hub-env">5 apps</span>
+              </div>
+
+              <div class="lp-hub-shell">
+                <div class="lp-hub-sidebar">
+                  <div class="lp-hub-nav-item is-active">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
+                      <rect x="2" y="2" width="5" height="5" rx="1" />
+                      <rect x="9" y="2" width="5" height="5" rx="1" />
+                      <rect x="2" y="9" width="5" height="5" rx="1" />
+                      <rect x="9" y="9" width="5" height="5" rx="1" />
+                    </svg>
+                    <span>Applications</span>
+                  </div>
+                  <div class="lp-hub-nav-item">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                      <circle cx="8" cy="8" r="5.5" />
+                      <path d="M8 5v3l2 1.5" />
+                    </svg>
+                    <span>Recent</span>
+                  </div>
+                  <div class="lp-hub-nav-item">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
+                      <path d="M2 4.5a1 1 0 0 1 1-1h3.2l1.3 1.5H13a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-7.5z" />
+                    </svg>
+                    <span>Folders</span>
+                  </div>
+
+                  <div class="lp-hub-sidebar-divider"></div>
+                  <div class="lp-hub-sidebar-label">Suite</div>
+                  <div class="lp-hub-suite-mini">
+                    <span class="lp-hub-suite-name is-live">Frame</span>
+                    <span class="lp-hub-suite-name">Cut</span>
+                    <span class="lp-hub-suite-name">Deck</span>
+                    <span class="lp-hub-suite-name">Sketch</span>
+                    <span class="lp-hub-suite-name">Doc</span>
+                  </div>
+                </div>
+
+                <div class="lp-hub-main">
+                  <div class="lp-hub-section-bar">
+                    <span class="lp-hub-section-title">Applications</span>
+                    <span class="lp-hub-section-meta">1 live · 4 planned</span>
+                  </div>
+
+                  <div class="lp-hub-app-grid">
+                    <div class="lp-hub-app-tile is-available">
+                      <div class="lp-hub-app-head">
+                        <img
+                          class="lp-hub-app-logo"
+                          src="/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png"
+                          alt=""
+                          width="22"
+                          height="22"
+                        />
+                        <span class="lp-hub-app-status is-live">Open</span>
+                      </div>
+                      <span class="lp-hub-app-name">HF Frame</span>
+                      <span class="lp-hub-app-role">Vector &amp; UI</span>
+                    </div>
+
+                    <div class="lp-hub-app-tile">
+                      <div class="lp-hub-app-head">
+                        <span class="lp-hub-mono">CU</span>
+                        <span class="lp-hub-app-status">Planned</span>
+                      </div>
+                      <span class="lp-hub-app-name">HF Cut</span>
+                      <span class="lp-hub-app-role">Video Editing</span>
+                    </div>
+
+                    <div class="lp-hub-app-tile">
+                      <div class="lp-hub-app-head">
+                        <span class="lp-hub-mono">DE</span>
+                        <span class="lp-hub-app-status">Planned</span>
+                      </div>
+                      <span class="lp-hub-app-name">HF Deck</span>
+                      <span class="lp-hub-app-role">Presentations</span>
+                    </div>
+
+                    <div class="lp-hub-app-tile">
+                      <div class="lp-hub-app-head">
+                        <span class="lp-hub-mono">SK</span>
+                        <span class="lp-hub-app-status">Planned</span>
+                      </div>
+                      <span class="lp-hub-app-name">HF Sketch</span>
+                      <span class="lp-hub-app-role">Illustration</span>
+                    </div>
+
+                    <div class="lp-hub-app-tile">
+                      <div class="lp-hub-app-head">
+                        <span class="lp-hub-mono">DO</span>
+                        <span class="lp-hub-app-status">Planned</span>
+                      </div>
+                      <span class="lp-hub-app-name">HF Doc</span>
+                      <span class="lp-hub-app-role">Notes &amp; Docs</span>
+                    </div>
+
+                    <div class="lp-hub-app-tile lp-hub-app-tile--slot">
+                      <div class="lp-hub-app-head">
+                        <span class="lp-hub-mono lp-hub-mono--dash">+</span>
+                      </div>
+                      <span class="lp-hub-app-name">Shared Shell</span>
+                      <span class="lp-hub-app-role">One sign-in</span>
+                    </div>
+                  </div>
+
+                  <div class="lp-hub-recent">
+                    <div class="lp-hub-section-bar">
+                      <span class="lp-hub-section-title">Workspace folders</span>
+                    </div>
+                    <div class="lp-hub-recent-list">
+                      <div class="lp-hub-recent-row">
+                        <span class="lp-hub-folder-dot"></span>
+                        <span class="lp-hub-recent-name">Product Interface</span>
+                        <span class="lp-hub-recent-app">HF Frame</span>
+                      </div>
+                      <div class="lp-hub-recent-row">
+                        <span class="lp-hub-folder-dot"></span>
+                        <span class="lp-hub-recent-name">Identity Assets</span>
+                        <span class="lp-hub-recent-app">HF Frame</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption class="lp-figure-caption">
+              HF Studio organizes focused applications under one workspace shell and account directory.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- C. Platform Introduction -->
+    <section id="platform" class="lp-section lp-section--alt lp-scroll-anchor" aria-labelledby="platform-heading">
+      <div class="lp-container">
+        <div class="lp-platform-grid">
+          <div class="lp-platform-lead">
+            <h2 id="platform-heading" class="lp-section-title">
+              A single platform structured to expand over time.
+            </h2>
+          </div>
+
+          <div class="lp-platform-body">
+            <p class="lp-prose">
+              Rather than scattering separate tools across disconnected logins and interfaces, HF Studio establishes one workspace foundation. Sign in once, keep projects organized in private folders, and open each discipline in a dedicated application built for that task.
+            </p>
+            <p class="lp-prose">
+              HF Frame is the first application live inside the workspace today. HF Cut, HF Deck, HF Sketch, and HF Doc follow the same platform structure as planned additions.
+            </p>
+
+            <dl class="lp-platform-facts">
+              <div class="lp-fact">
+                <dt>One workspace</dt>
+                <dd>Single entry point for navigation, folders, and application switching.</dd>
+              </div>
+              <div class="lp-fact">
+                <dt>Focused tools</dt>
+                <dd>Each application keeps its own interface suited to its discipline.</dd>
+              </div>
+              <div class="lp-fact">
+                <dt>Clear status</dt>
+                <dd>Only implemented applications are open; planned tools are marked clearly.</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- D. Application Ecosystem: Balanced 5-app family index -->
+    <section id="applications" class="lp-section lp-scroll-anchor" aria-labelledby="applications-heading">
+      <div class="lp-container">
+        <div class="lp-section-head">
+          <h2 id="applications-heading" class="lp-section-title">Application ecosystem</h2>
+          <p class="lp-section-desc">
+            Five applications planned under HF Studio. HF Frame is available to use and explore right now; the remaining four are in planning.
+          </p>
+        </div>
+
+        <ul class="lp-app-index" role="list">
+          <% for (const app of ecosystemApps) { %>
+            <% if (app.isAvailable) { %>
+              <li class="lp-app-entry">
+                <a
+                  class="lp-app-row lp-app-row--available lp-app-row--link"
+                  href="/demo/<%= encodeURIComponent(app.id) %>"
+                  aria-label="Try <%= app.name %> interactive demo"
+                >
+                  <div class="lp-app-identity">
+                    <% if (app.logoUrl) { %>
+                      <span class="lp-app-icon lp-app-icon--brand">
+                        <img
+                          src="<%= app.logoUrl %>"
+                          alt="<%= app.name %> logo"
+                          width="24"
+                          height="24"
+                        />
+                      </span>
+                    <% } else { %>
+                      <span class="lp-app-icon lp-app-icon--mono" aria-hidden="true"><%= app.monogram %></span>
+                    <% } %>
+                    <div class="lp-app-name-group">
+                      <h3 class="lp-app-name"><%= app.name %></h3>
+                      <span class="lp-app-category"><%= app.category %></span>
+                    </div>
+                  </div>
+
+                  <p class="lp-app-desc"><%= app.description %></p>
+
+                  <div class="lp-app-status-col">
+                    <span class="lp-app-status is-available"><%= app.statusLabel %></span>
+                    <span class="lp-app-action-cue">Try Demo &rarr;</span>
+                  </div>
+                </a>
+              </li>
+            <% } else { %>
+              <li class="lp-app-row lp-app-row--planned">
+                <div class="lp-app-identity">
+                  <% if (app.logoUrl) { %>
+                    <span class="lp-app-icon lp-app-icon--brand">
+                      <img
+                        src="<%= app.logoUrl %>"
+                        alt="<%= app.name %> logo"
+                        width="24"
+                        height="24"
+                      />
+                    </span>
+                  <% } else { %>
+                    <span class="lp-app-icon lp-app-icon--mono" aria-hidden="true"><%= app.monogram %></span>
+                  <% } %>
+                  <div class="lp-app-name-group">
+                    <h3 class="lp-app-name"><%= app.name %></h3>
+                    <span class="lp-app-category"><%= app.category %></span>
+                  </div>
+                </div>
+
+                <p class="lp-app-desc"><%= app.description %></p>
+
+                <div class="lp-app-status-col">
+                  <span class="lp-app-status"><%= app.statusLabel %></span>
+                </div>
+              </li>
+            <% } %>
+          <% } %>
+        </ul>
+      </div>
+    </section>
+
+    <!-- E. Platform Capabilities (preserves #capabilities anchor for existing fragment tests) -->
+    <section id="capabilities" class="lp-section lp-section--alt lp-scroll-anchor" aria-labelledby="capabilities-heading">
+      <div class="lp-container">
+        <div class="lp-section-head">
+          <h2 id="capabilities-heading" class="lp-section-title">Platform foundation</h2>
+          <p class="lp-section-desc">
+            Core workspace capabilities implemented in HF Studio today.
+          </p>
+        </div>
+
+        <dl class="lp-cap-ledger">
+          <div class="lp-cap-item">
+            <dt class="lp-cap-title">Unified Workspace</dt>
+            <dd class="lp-cap-copy">
+              Navigate between recent files, folders, workspace settings, and applications from one consistent dark interface.
+            </dd>
+          </div>
+          <div class="lp-cap-item">
+            <dt class="lp-cap-title">Project &amp; Folder Management</dt>
+            <dd class="lp-cap-copy">
+              Group work inside nested folders, switch between Grid and List views, search quickly, and recover deleted files from Trash.
+            </dd>
+          </div>
+          <div class="lp-cap-item">
+            <dt class="lp-cap-title">Application Suite Structure</dt>
+            <dd class="lp-cap-copy">
+              Applications share one product catalog and workspace routing model so future tools integrate into the same environment.
+            </dd>
+          </div>
+          <div class="lp-cap-item">
+            <dt class="lp-cap-title">Account-Isolated Workspaces</dt>
+            <dd class="lp-cap-copy">
+              Each user signs in to a separate workspace with administrator-managed accounts, saved project data, and revision-checked updates.
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- F. Getting Started / Workflow -->
+    <section id="getting-started" class="lp-section lp-scroll-anchor" aria-labelledby="workflow-heading">
+      <div class="lp-container">
+        <div class="lp-section-head">
+          <h2 id="workflow-heading" class="lp-section-title">Getting started</h2>
+          <p class="lp-section-desc">
+            Four direct steps from opening HF Studio to managing your first project.
+          </p>
+        </div>
+
+        <ol class="lp-steps">
+          <li class="lp-step">
+            <span class="lp-step-num">01</span>
+            <h3 class="lp-step-title">Access HF Studio</h3>
+            <p class="lp-step-copy">
+              Open HF Studio in your browser, or launch the interactive demo without creating an account.
+            </p>
+          </li>
+          <li class="lp-step">
+            <span class="lp-step-num">02</span>
+            <h3 class="lp-step-title">Sign in to your workspace</h3>
+            <p class="lp-step-copy">
+              Use an account provided by your workspace administrator to reach your private folders.
+            </p>
+          </li>
+          <li class="lp-step">
+            <span class="lp-step-num">03</span>
+            <h3 class="lp-step-title">Open an available application</h3>
+            <p class="lp-step-copy">
+              Launch HF Frame from the workspace hub to start a blank document or reopen an existing project.
+            </p>
+          </li>
+          <li class="lp-step">
+            <span class="lp-step-num">04</span>
+            <h3 class="lp-step-title">Create and manage your work</h3>
+            <p class="lp-step-copy">
+              Edit files, organize them in folders, and return via stable project links with changes saved automatically.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- G. Featured Application: HF Frame (concise spotlight) -->
+    <section id="featured-app" class="lp-section lp-section--alt lp-scroll-anchor" aria-labelledby="featured-heading">
+      <div class="lp-container">
+        <div class="lp-spotlight">
+          <div class="lp-spotlight-copy">
+            <div class="lp-spotlight-eyebrow">
+              <img
+                src="/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png"
+                alt="HF Frame logo"
+                width="26"
+                height="26"
+              />
+              <span>First available application</span>
+            </div>
+            <h2 id="featured-heading" class="lp-spotlight-title">HF Frame</h2>
+            <p class="lp-prose">
+              HF Frame is the browser-based vector and interface design editor available inside HF Studio today. It provides a structured canvas for layouts, interface screens, and reusable visual components.
+            </p>
+            <ul class="lp-spotlight-list">
+              <li>Vector shapes, paths, frames, and text tools</li>
+              <li>Multi-page documents with nested layer trees</li>
+              <li>Reusable components and property inspection</li>
+              <li>Web to Frame capture package import</li>
+            </ul>
+            <div class="lp-spotlight-actions">
+              <a class="lp-btn lp-btn--secondary" href="/demo/frame">Open HF Frame Demo</a>
+            </div>
+          </div>
+
+          <figure class="lp-spotlight-visual" aria-label="Simplified diagram of an HF Frame canvas with vector geometry">
+            <div class="lp-frame-preview" aria-hidden="true">
+              <div class="lp-frame-preview-bar">
+                <span class="lp-frame-preview-label">HF Frame / Canvas</span>
+                <span class="lp-frame-preview-zoom">100%</span>
+              </div>
+              <svg class="lp-frame-preview-svg" width="600" height="360" viewBox="0 0 600 360" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <pattern id="lp-spotlight-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                    <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1" />
+                  </pattern>
+                </defs>
+                <rect width="600" height="360" fill="#3a3a3a" />
+                <rect width="600" height="360" fill="url(#lp-spotlight-grid)" />
+
+                <rect x="0" y="0" width="600" height="18" fill="#1e1e1e" />
+                <rect x="0" y="0" width="18" height="360" fill="#1e1e1e" />
+                <line x1="18" y1="18" x2="600" y2="18" stroke="rgba(255,255,255,0.08)" />
+                <line x1="18" y1="18" x2="18" y2="360" stroke="rgba(255,255,255,0.08)" />
+
+                <text x="64" y="48" fill="#cfcfcf" font-family="JetBrains Mono, monospace" font-size="10">Page 1 / Layout Frame</text>
+                <rect x="64" y="58" width="472" height="252" fill="#1e1e1e" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+
+                <rect x="92" y="84" width="416" height="28" rx="3" fill="#2c2c2c" />
+                <rect x="104" y="94" width="56" height="8" rx="1" fill="#e6e6e6" />
+                <rect x="448" y="90" width="48" height="16" rx="3" fill="#0d99ff" />
+
+                <rect x="92" y="136" width="188" height="14" rx="2" fill="#f5f5f5" />
+                <rect x="92" y="160" width="144" height="7" rx="1" fill="#707070" />
+                <rect x="92" y="174" width="112" height="7" rx="1" fill="#525252" />
+
+                <g transform="translate(92, 206)">
+                  <rect x="0" y="0" width="116" height="32" rx="4" fill="#0d99ff" />
+                  <rect x="-1" y="-1" width="118" height="34" fill="none" stroke="#0d99ff" stroke-width="1.3" />
+                  <rect x="-4" y="-4" width="6" height="6" fill="#ffffff" stroke="#0d99ff" stroke-width="1.2" />
+                  <rect x="114" y="-4" width="6" height="6" fill="#ffffff" stroke="#0d99ff" stroke-width="1.2" />
+                  <rect x="-4" y="30" width="6" height="6" fill="#ffffff" stroke="#0d99ff" stroke-width="1.2" />
+                  <rect x="114" y="30" width="6" height="6" fill="#ffffff" stroke="#0d99ff" stroke-width="1.2" />
+                  <text x="58" y="20" text-anchor="middle" fill="#ffffff" font-family="DM Sans, sans-serif" font-size="10.5" font-weight="600">Action</text>
+                </g>
+
+                <rect x="330" y="136" width="178" height="146" rx="4" fill="#252525" stroke="rgba(255,255,255,0.09)" />
+                <circle cx="419" cy="209" r="46" fill="rgba(13,153,255,0.12)" stroke="#0d99ff" stroke-width="1.3" />
+                <line x1="364" y1="250" x2="474" y2="168" stroke="#66bdff" stroke-width="1.4" />
+                <circle cx="364" cy="250" r="3" fill="#ffffff" stroke="#0d99ff" stroke-width="1.4" />
+                <circle cx="474" cy="168" r="3" fill="#ffffff" stroke="#0d99ff" stroke-width="1.4" />
+
+                <rect x="92" y="264" width="212" height="18" rx="2" fill="#2c2c2c" />
+                <text x="102" y="276" fill="#b3b3b3" font-family="JetBrains Mono, monospace" font-size="8.5">116 × 32 · Fill #0D99FF</text>
+              </svg>
+            </div>
+            <figcaption class="lp-figure-caption">
+              Simplified preview of HF Frame vector selection and layout controls.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- H. Final CTA -->
+    <section id="get-started" class="lp-cta-section" aria-labelledby="closing-cta-heading">
+      <div class="lp-container">
+        <div class="lp-cta-inner">
+          <div class="lp-cta-copy-block">
+            <h2 id="closing-cta-heading" class="lp-cta-title">
+              Your Creative Workspace Starts Here.
+            </h2>
+            <p class="lp-cta-copy">
+              Explore the growing HF Studio ecosystem and start working with available applications today.
+            </p>
+          </div>
+
+          <div class="lp-cta-actions">
+            <a class="lp-btn lp-btn--primary" href="/login">Get Started</a>
+            <a class="lp-btn lp-btn--secondary" href="#applications">Explore Applications</a>
+            <% if (!adminExists) { %>
+              <a class="lp-btn lp-btn--ghost" href="/setup">Initial Setup</a>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- I. Footer -->
+  <footer id="about" class="lp-footer lp-scroll-anchor" role="contentinfo">
+    <div class="lp-container">
+      <div class="lp-footer-inner">
+        <div class="lp-footer-brand">
+          <a class="lp-brand" href="/">
+            <img
+              class="lp-brand-mark"
+              src="/assets/hf-studio-logo.png"
+              alt="HF Studio"
+              width="22"
+              height="22"
+            />
+            <span class="lp-brand-text">HF Studio</span>
+          </a>
+          <p class="lp-footer-desc">
+            A unified workspace platform bringing focused applications together under one roof.
+          </p>
+        </div>
+
+        <nav class="lp-footer-nav" aria-label="Footer navigation">
+          <a href="#overview">Overview</a>
+          <a href="#platform">Platform</a>
+          <a href="#applications">Applications</a>
+          <a href="/docs">Docs</a>
+          <a href="/contact">Contact</a>
+          <% if (!adminExists) { %>
+            <a href="/setup">Initial Setup</a>
+          <% } %>
+          <a href="/login">Log In</a>
+        </nav>
+      </div>
+
+      <div class="lp-footer-bottom">
+        <span>&copy; <%= copyrightYear %> HF Studio. All rights reserved.</span>
+        <span>HF Studio<%= resolvedAppVersion ? ` v${resolvedAppVersion}` : '' %> · HF Frame available now</span>
+      </div>
+    </div>
+  </footer>
+
+  <%- include('../components/demo-product-selector', {
+    studioProducts: typeof studioProducts !== 'undefined' ? studioProducts : [],
+  }) %>
+</div>
+
+<%- include('../layouts/foot') %>

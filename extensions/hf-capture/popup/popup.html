@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HF Capture</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="hfc-header">
+    <div class="hfc-brand">
+      <span class="hfc-brand-dot" aria-hidden="true"></span>
+      <strong>HF Capture</strong>
+    </div>
+    <span class="hfc-version">v1.0.0</span>
+  </header>
+
+  <main class="hfc-main">
+    <section class="hfc-card">
+      <span class="hfc-label">Active Tab</span>
+      <p class="hfc-url" id="active-tab-url">Reading active tab...</p>
+      <div class="hfc-warning" id="sensitive-warning" role="alert" hidden></div>
+    </section>
+
+    <section class="hfc-card">
+      <label class="hfc-label" for="server-url-input">HF Studio Server URL</label>
+      <div class="hfc-row">
+        <input id="server-url-input" class="hfc-input" type="url" placeholder="https://your-hf-studio.example" autocomplete="off" spellcheck="false" />
+        <button id="check-server-btn" class="hfc-btn hfc-btn-secondary" type="button">Check</button>
+      </div>
+      <p class="hfc-status" id="server-status">Not checked yet.</p>
+    </section>
+
+    <section class="hfc-actions">
+      <button id="capture-btn" class="hfc-btn hfc-btn-primary" type="button">Capture Active Page</button>
+    </section>
+
+    <section class="hfc-card" id="review-section" hidden>
+      <div class="hfc-review-head">
+        <span class="hfc-label">Capture Review</span>
+        <span class="hfc-badge">SHA-256 Ready</span>
+      </div>
+      <p class="hfc-page-title" id="review-title"></p>
+      <dl class="hfc-metrics">
+        <div><dt>Nodes</dt><dd id="metric-nodes">0</dd></div>
+        <div><dt>Images</dt><dd id="metric-assets">0</dd></div>
+        <div><dt>Iframes</dt><dd id="metric-iframes">0</dd></div>
+        <div><dt>Size</dt><dd id="metric-size">0 KB</dd></div>
+      </dl>
+      <p class="hfc-hash" id="review-hash"></p>
+      <ul class="hfc-diag-list" id="review-diagnostics" hidden></ul>
+
+      <div class="hfc-upload-actions">
+        <button id="download-btn" class="hfc-btn hfc-btn-primary" type="button">Download .hf-capture.json</button>
+        <button id="upload-demo-btn" class="hfc-btn hfc-btn-secondary" type="button">Upload to Demo</button>
+        <button id="retry-btn" class="hfc-btn hfc-btn-secondary" type="button" hidden>Retry Upload</button>
+      </div>
+    </section>
+
+    <p class="hfc-message" id="status-message" role="status" aria-live="polite"></p>
+  </main>
+
+  <footer class="hfc-footer">
+    Explicit capture only &middot; Zero cookies &middot; Zero AI
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<%- include('../layouts/head', { title, isAdminConsole: true }) %>
+
+<div class="workspace-shell">
+  <%- include('../partials/admin-sidebar', { activeNav }) %>
+  <div class="ws-drawer-scrim" data-ws-drawer-scrim hidden></div>
+
+  <main class="ws-main">
+    <header class="ws-header">
+      <div class="ws-header-lead">
+        <button
+          type="button"
+          class="ws-mobile-nav-btn"
+          data-ws-drawer-toggle
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+            <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="ws-header-title-wrap">
+          <nav class="ws-breadcrumbs" aria-label="Breadcrumb">
+            <a href="/admin">Admin Console</a>
+            <span>/</span>
+            <span>Registration Requests</span>
+          </nav>
+          <h1 class="ws-page-title">Registration Requests</h1>
+          <p class="ws-page-subtitle">Review pending public account requests. Approved applicants receive the standard user role.</p>
+        </div>
+      </div>
+      <div class="ws-header-actions">
+        <a class="site-btn site-btn--secondary" href="/admin">Back to Dashboard</a>
+      </div>
+    </header>
+
+    <div class="ws-content">
+      <div class="adm-container">
+        <% if (notice === 'request-approved') { %>
+          <div class="adm-notice adm-notice--success" role="status">
+            <div class="adm-notice-main">
+              <svg class="adm-notice-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.35" />
+                <path d="M5.5 8.1L7.2 9.8L10.7 6.3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Registration request approved. The account is active with the standard user role.</span>
+            </div>
+          </div>
+        <% } else if (notice === 'request-rejected') { %>
+          <div class="adm-notice adm-notice--success" role="status">
+            <div class="adm-notice-main">
+              <svg class="adm-notice-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.35" />
+                <path d="M5.5 8.1L7.2 9.8L10.7 6.3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Registration request rejected. Credentials were scrubbed and the username/email reservation was released.</span>
+            </div>
+          </div>
+        <% } else if (notice === 'request-missing') { %>
+          <div class="adm-notice adm-notice--error" role="alert">
+            <div class="adm-notice-main">
+              <svg class="adm-notice-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.35" />
+                <path d="M8 5v3.6M8 11h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+              <span>That registration request could not be found.</span>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (error) { %>
+          <div class="adm-notice adm-notice--error" role="alert">
+            <div class="adm-notice-main">
+              <svg class="adm-notice-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.35" />
+                <path d="M8 5v3.6M8 11h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+              <span><%= error %></span>
+            </div>
+          </div>
+        <% } %>
+
+        <%
+          const hasRegFilters = Boolean(filters.search || filters.status !== 'pending');
+        %>
+
+        <section class="adm-section" aria-label="Registration requests list">
+          <%- include('../partials/admin-filter-toolbar', {
+            action: '/admin/registration-requests',
+            ariaLabel: 'Filter and search registration requests',
+            hasActiveFilters: hasRegFilters,
+            searchValue: filters.search,
+            searchPlaceholder: 'Search name, username, email...',
+            searchAriaLabel: 'Search registration requests',
+            filters: [
+              {
+                id: 'adm-reg-status-filter',
+                name: 'status',
+                ariaLabel: 'Filter by request status',
+                defaultValue: 'pending',
+                value: filters.status,
+                widthClass: 'adm-filter-dropdown--sm',
+                options: [
+                  { value: 'pending', label: 'Pending' },
+                  { value: 'approved', label: 'Approved' },
+                  { value: 'rejected', label: 'Rejected' },
+                  { value: 'all', label: 'All statuses' }
+                ]
+              }
+            ]
+          }) %>
+
+          <div class="adm-notice adm-notice--error" role="alert" data-admin-filter-error hidden>
+            <div class="adm-notice-main">
+              <svg class="adm-notice-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.35" />
+                <path d="M8 5v3.6M8 11h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+              <span data-admin-filter-error-text></span>
+            </div>
+          </div>
+
+          <div class="adm-result-summary" data-admin-count aria-live="polite">
+            <span><strong><%= requests.length %></strong> request<%= requests.length === 1 ? '' : 's' %> shown</span>
+          </div>
+
+          <div class="adm-results" data-admin-results>
+            <% if (requests.length === 0) { %>
+              <div class="adm-empty">
+                <h2 class="adm-empty-title">No registration requests</h2>
+                <p class="adm-empty-copy">No registration requests matched the current filter.</p>
+                <% if (hasRegFilters) { %>
+                  <div class="adm-empty-actions">
+                    <a class="site-btn site-btn--secondary site-btn--sm" href="/admin/registration-requests" data-admin-filter-reset>Show pending</a>
+                  </div>
+                <% } %>
+              </div>
+            <% } else { %>
+              <div class="adm-table-wrap">
+                <table class="adm-table adm-responsive-table">
+                  <thead>
+                    <tr>
+                      <th>Applicant</th>
+                      <th>Email</th>
+                      <th>Submitted</th>
+                      <th>Status</th>
+                      <th class="is-actions">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% for (const reqItem of requests) { %>
+                      <tr>
+                        <td data-label="Applicant">
+                          <div class="adm-cell-primary">
+                            <a class="adm-cell-title" href="/admin/registration-requests/<%= reqItem.id %>"><%= reqItem.displayName %></a>
+                            <span class="adm-cell-sub adm-handle">@<%= reqItem.username %></span>
+                          </div>
+                        </td>
+                        <td class="adm-email-cell" data-label="Email"><%= reqItem.email %></td>
+                        <td class="adm-timestamp" data-label="Submitted"><%= new Date(reqItem.createdAt).toISOString().slice(0, 16).replace('T', ' ') %> UTC</td>
+                        <td data-label="Status">
+                          <span class="adm-state <%= reqItem.status === 'pending' ? 'adm-state--pending' : reqItem.status === 'approved' ? 'adm-state--approved' : 'adm-state--rejected' %>">
+                            <%= reqItem.status === 'pending' ? 'Pending' : reqItem.status === 'approved' ? 'Approved' : 'Rejected' %>
+                          </span>
+                        </td>
+                        <td class="is-actions" data-label="Actions">
+                          <div class="adm-row-actions">
+                            <a class="site-btn site-btn--secondary site-btn--sm" href="/admin/registration-requests/<%= reqItem.id %>">View</a>
+                            <% if (reqItem.status === 'pending') { %>
+                              <form method="POST" action="/admin/registration-requests/<%= reqItem.id %>/approve">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                                <button type="submit" class="site-btn site-btn--primary site-btn--sm">Approve</button>
+                              </form>
+                              <form
+                                method="POST"
+                                action="/admin/registration-requests/<%= reqItem.id %>/reject"
+                                data-confirm-action-form
+                                data-confirm-title="Reject Registration Request"
+                                data-confirm-message="Reject @<%= reqItem.username %>? The pending password hash will be scrubbed and the username/email released."
+                                data-confirm-label="Reject Request"
+                                data-confirm-danger="1"
+                              >
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                                <button type="submit" class="site-btn site-btn--danger site-btn--sm">Reject</button>
+                              </form>
+                            <% } %>
+                          </div>
+                        </td>
+                      </tr>
+                    <% } %>
+                  </tbody>
+                </table>
+              </div>
+            <% } %>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="admin-confirm-overlay" data-admin-confirm-overlay hidden role="dialog" aria-modal="true" aria-labelledby="admin-confirm-title" aria-describedby="admin-confirm-message">
+  <div class="admin-confirm-dialog">
+    <h2 id="admin-confirm-title" class="admin-confirm-title" data-admin-confirm-title>Confirm Action</h2>
+    <p id="admin-confirm-message" class="admin-confirm-message" data-admin-confirm-message>Are you sure you want to proceed?</p>
+    <div class="admin-confirm-actions">
+      <button type="button" class="site-btn site-btn--secondary site-btn--sm" data-admin-confirm-cancel>Cancel</button>
+      <button type="button" class="site-btn site-btn--danger site-btn--sm" data-admin-confirm-accept>Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/static/js/pages/admin.js?v=19.7.2"></script>
+<%- include('../layouts/foot') %>

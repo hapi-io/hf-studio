@@ -1,0 +1,13 @@
+<%
+  const id = typeof illustrationId === 'string' ? illustrationId : '';
+  const alt = typeof illustrationAlt === 'string' ? illustrationAlt : 'Documentation diagram';
+%>
+<% if (id.startsWith('welcome-') || id.startsWith('accounts-') || id.startsWith('workspace-')) { %>
+  <%- include('./docs-illustrations/group-getting-started', { id, alt }) %>
+<% } else if (id.startsWith('editor-') || id.startsWith('layers-') || id.startsWith('shapes-') || id.startsWith('selection-') || id.startsWith('pen-') || id.startsWith('boolean-')) { %>
+  <%- include('./docs-illustrations/group-editor-drawing', { id, alt }) %>
+<% } else if (id.startsWith('styling-') || id.startsWith('text-') || id.startsWith('images-') || id.startsWith('webtoframe-')) { %>
+  <%- include('./docs-illustrations/group-styling-assets', { id, alt }) %>
+<% } else { %>
+  <%- include('./docs-illustrations/group-components-handoff', { id, alt }) %>
+<% } %>

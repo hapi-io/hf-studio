@@ -1,0 +1,166 @@
+<%- include('../layouts/head', { title, isAdminConsole: true }) %>
+
+<div class="workspace-shell">
+  <%- include('../partials/admin-sidebar', { activeNav }) %>
+  <div class="ws-drawer-scrim" data-ws-drawer-scrim hidden></div>
+
+  <main class="ws-main">
+    <header class="ws-header">
+      <div class="ws-header-lead">
+        <button
+          type="button"
+          class="ws-mobile-nav-btn"
+          data-ws-drawer-toggle
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+            <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="ws-header-title-wrap">
+          <nav class="ws-breadcrumbs" aria-label="Breadcrumb">
+            <a href="/admin">Admin Console</a>
+            <span>/</span>
+            <a href="/admin/users">Users</a>
+            <span>/</span>
+            <span>Create User</span>
+          </nav>
+          <h1 class="ws-page-title">Create User Account</h1>
+          <p class="ws-page-subtitle">Provision a new account with a one-time temporary password.</p>
+        </div>
+      </div>
+      <div class="ws-header-actions">
+        <a class="site-btn site-btn--secondary" href="/admin/users">Back to Users</a>
+      </div>
+    </header>
+
+    <div class="ws-content">
+      <div class="adm-container adm-container--narrow">
+        <% if (createdResult) { %>
+          <section class="adm-secret-panel" role="status" data-one-time-password-box aria-labelledby="created-pw-heading">
+            <div class="adm-secret-head">
+              <h2 id="created-pw-heading" class="adm-secret-title">Account created: @<%= createdResult.user.username %></h2>
+              <p class="adm-secret-copy">
+                Role: <strong><%= createdResult.user.role === 'admin' ? 'Admin' : createdResult.user.role === 'super_admin' ? 'Super Admin' : 'User' %></strong>.
+                Copy this temporary password now — it is shown once and must be changed on first sign in.
+              </p>
+            </div>
+            <div class="adm-secret-bar">
+              <code class="adm-secret-value" data-copy-value><%= createdResult.temporaryPasswordOnce %></code>
+              <button type="button" class="site-btn site-btn--primary site-btn--sm" data-copy-trigger>Copy Temporary Password</button>
+            </div>
+            <div>
+              <a class="adm-section-link" href="/admin/users/<%= extractUserUuid(createdResult.user.id) %>">Open account detail</a>
+            </div>
+          </section>
+        <% } %>
+
+        <% if (error) { %>
+          <div class="adm-notice adm-notice--error" role="alert">
+            <div class="adm-notice-main">
+              <svg class="adm-notice-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.35" />
+                <path d="M8 5v3.6M8 11h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+              <span><%= error %></span>
+            </div>
+          </div>
+        <% } %>
+
+        <section class="adm-surface" aria-labelledby="create-account-heading">
+          <div class="adm-surface-head">
+            <h2 id="create-account-heading" class="adm-surface-title">Account Details</h2>
+          </div>
+          <form class="adm-form" method="POST" action="/admin/users/create">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+            <div class="adm-form-group">
+              <h3 class="adm-form-group-title">Identity</h3>
+              <div class="adm-form-grid-2">
+                <div class="site-field">
+                  <label class="site-label" for="create-username">Username</label>
+                  <input
+                    id="create-username"
+                    class="site-input"
+                    type="text"
+                    name="username"
+                    value="<%= formValues.username %>"
+                    minlength="3"
+                    maxlength="32"
+                    required
+                  />
+                  <p class="adm-field-note">Lowercase letters, numbers, dots, underscores, or hyphens.</p>
+                </div>
+
+                <div class="site-field">
+                  <label class="site-label" for="create-email">Email</label>
+                  <input
+                    id="create-email"
+                    class="site-input"
+                    type="email"
+                    name="email"
+                    value="<%= formValues.email %>"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="site-field">
+                <label class="site-label" for="create-display-name">Display Name</label>
+                <input
+                  id="create-display-name"
+                  class="site-input"
+                  type="text"
+                  name="displayName"
+                  value="<%= formValues.displayName %>"
+                  maxlength="80"
+                />
+              </div>
+            </div>
+
+            <hr class="adm-hairline" />
+
+            <div class="adm-form-group">
+              <h3 class="adm-form-group-title">Access</h3>
+              <div class="site-field">
+                <label class="site-label" for="create-role">Role</label>
+                <select id="create-role" class="site-select" name="role">
+                  <option value="user" <%= formValues.role === 'user' ? 'selected' : '' %>>User</option>
+                  <option value="admin" <%= formValues.role === 'admin' ? 'selected' : '' %>>Administrator</option>
+                </select>
+              </div>
+            </div>
+
+            <hr class="adm-hairline" />
+
+            <div class="adm-form-group">
+              <h3 class="adm-form-group-title">Initial Password</h3>
+              <div class="site-field">
+                <label class="site-label" for="create-temp-password">Temporary Password (Optional)</label>
+                <input
+                  id="create-temp-password"
+                  class="site-input"
+                  type="text"
+                  name="temporaryPassword"
+                  minlength="8"
+                  maxlength="128"
+                  placeholder="Leave blank to generate a random temporary password"
+                />
+                <p class="adm-field-note">New users must set a personal password on first sign in.</p>
+              </div>
+            </div>
+
+            <div class="adm-form-actions">
+              <button type="submit" class="site-btn site-btn--primary">Create Account</button>
+              <a class="site-btn site-btn--ghost" href="/admin/users">Cancel</a>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="module" src="/static/js/pages/admin.js?v=19.7.2"></script>
+<%- include('../layouts/foot') %>

@@ -1,0 +1,109 @@
+<%
+  const productsList = Array.isArray(studioProducts) ? studioProducts : [];
+  const availableProducts = productsList.filter((product) => product.isAvailable);
+  const plannedProducts = productsList.filter((product) => !product.isAvailable);
+%>
+<div
+  class="lp-demo-backdrop"
+  id="lp-demo-product-modal"
+  data-lp-demo-modal
+  hidden
+>
+  <div
+    class="lp-demo-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lp-demo-modal-title"
+    aria-describedby="lp-demo-modal-desc"
+  >
+    <div class="lp-demo-header">
+      <div class="lp-demo-header-copy">
+        <h2 id="lp-demo-modal-title" class="lp-demo-title">Choose a demo product</h2>
+        <p id="lp-demo-modal-desc" class="lp-demo-subtitle">
+          Launch an interactive browser workspace with no account required.
+        </p>
+      </div>
+      <button
+        type="button"
+        class="lp-demo-close"
+        data-lp-demo-close
+        aria-label="Close demo selector"
+      >
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" />
+        </svg>
+      </button>
+    </div>
+
+    <% if (availableProducts.length > 0) { %>
+      <div class="lp-demo-section">
+        <div class="lp-demo-section-label">Available now</div>
+        <div class="lp-demo-featured-list">
+          <% for (const product of availableProducts) { %>
+            <a
+              class="lp-demo-spotlight"
+              href="/demo/<%= encodeURIComponent(product.id) %>"
+              data-lp-demo-product="<%= product.id %>"
+            >
+              <div class="lp-demo-spotlight-main">
+                <div class="lp-demo-spotlight-brand">
+                  <% if (product.logoUrl) { %>
+                    <span class="lp-demo-logo-wrap">
+                      <img
+                        class="lp-demo-logo"
+                        src="<%= product.logoUrl %>"
+                        alt="<%= product.logoAlt || product.name %>"
+                        width="28"
+                        height="28"
+                      />
+                    </span>
+                  <% } %>
+                  <div class="lp-demo-identity">
+                    <div class="lp-demo-name-line">
+                      <strong class="lp-demo-name lp-demo-name--featured"><%= product.name %></strong>
+                      <span class="lp-demo-status lp-demo-status--live">Available</span>
+                    </div>
+                    <span class="lp-demo-category"><%= product.category %></span>
+                  </div>
+                </div>
+                <p class="lp-demo-desc lp-demo-desc--featured"><%= product.description %></p>
+              </div>
+
+              <span class="lp-demo-launch-cta">
+                <span>Launch Demo</span>
+                <span aria-hidden="true">&rarr;</span>
+              </span>
+            </a>
+          <% } %>
+        </div>
+      </div>
+    <% } %>
+
+    <% if (plannedProducts.length > 0) { %>
+      <div class="lp-demo-section lp-demo-section--planned">
+        <div class="lp-demo-section-label">Planned in HF Studio · Coming Soon</div>
+        <ul class="lp-demo-planned-grid" role="list">
+          <% for (const product of plannedProducts) { %>
+            <li
+              class="lp-demo-planned-card"
+              aria-disabled="true"
+              data-lp-demo-product="<%= product.id %>"
+            >
+              <div class="lp-demo-planned-top">
+                <div class="lp-demo-brand">
+                  <span class="lp-demo-monogram" aria-hidden="true"><%= (product.shortName || product.name).slice(0, 2).toUpperCase() %></span>
+                  <div class="lp-demo-identity">
+                    <strong class="lp-demo-name"><%= product.name %></strong>
+                    <span class="lp-demo-category"><%= product.category %></span>
+                  </div>
+                </div>
+                <span class="lp-demo-status">Coming Soon</span>
+              </div>
+              <p class="lp-demo-desc"><%= product.description %></p>
+            </li>
+          <% } %>
+        </ul>
+      </div>
+    <% } %>
+  </div>
+</div>

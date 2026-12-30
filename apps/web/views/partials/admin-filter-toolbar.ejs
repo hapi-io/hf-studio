@@ -1,0 +1,91 @@
+<%
+  const toolbarAction = String(action || '');
+  const toolbarFilters = Array.isArray(filters) ? filters : [];
+  const toolbarSearch = typeof searchValue === 'string' ? searchValue : '';
+  const toolbarPlaceholder = typeof searchPlaceholder === 'string' && searchPlaceholder
+    ? searchPlaceholder
+    : 'Search...';
+  const toolbarSearchAria = typeof searchAriaLabel === 'string' && searchAriaLabel
+    ? searchAriaLabel
+    : 'Search records';
+  const toolbarAriaLabel = typeof ariaLabel === 'string' && ariaLabel
+    ? ariaLabel
+    : 'Filter and search controls';
+  const toolbarHasActive = typeof hasActiveFilters !== 'undefined'
+    ? Boolean(hasActiveFilters)
+    : (Boolean(toolbarSearch) || toolbarFilters.some((f) => String(f.value) !== String(f.defaultValue ?? 'all')));
+%>
+<form
+  class="adm-toolbar"
+  method="GET"
+  action="<%= toolbarAction %>"
+  role="search"
+  aria-label="<%= toolbarAriaLabel %>"
+  data-admin-filter-toolbar
+  data-base-action="<%= toolbarAction %>"
+>
+  <div class="adm-search-wrap">
+    <svg class="adm-search-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4" />
+      <path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+    </svg>
+    <input
+      class="adm-input adm-search-input"
+      type="search"
+      name="q"
+      value="<%= toolbarSearch %>"
+      placeholder="<%= toolbarPlaceholder %>"
+      aria-label="<%= toolbarSearchAria %>"
+      maxlength="120"
+      autocomplete="off"
+      data-admin-search-input
+    />
+    <button
+      type="button"
+      class="adm-search-clear"
+      aria-label="Clear search"
+      data-admin-search-clear
+      <% if (!toolbarSearch) { %>hidden<% } %>
+    >
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+      </svg>
+    </button>
+  </div>
+
+  <div class="adm-filters-group">
+    <a
+      class="adm-reset-link"
+      href="<%= toolbarAction %>"
+      data-admin-filter-reset
+      <% if (!toolbarHasActive) { %>hidden<% } %>
+    >Reset</a>
+    <% toolbarFilters.forEach((f) => {
+      const ddId = String(f.id || ('adm-filter-' + f.name));
+      const ddDefault = typeof f.defaultValue !== 'undefined' && f.defaultValue !== null
+        ? String(f.defaultValue)
+        : 'all';
+      const ddValue = typeof f.value !== 'undefined' && f.value !== null
+        ? String(f.value)
+        : ddDefault;
+    %>
+      <div class="adm-filter-item" data-admin-filter-item="<%= f.name %>">
+        <input
+          type="hidden"
+          name="<%= f.name %>"
+          value="<%= ddValue %>"
+          data-filter-input="<%= f.name %>"
+          data-default-value="<%= ddDefault %>"
+        />
+        <%- include('../components/custom-dropdown', {
+          id: ddId,
+          wrapperClass: 'adm-filter-dropdown' + (f.widthClass ? ' ' + f.widthClass : ''),
+          roleKey: ddId,
+          ariaLabel: f.ariaLabel || ('Filter by ' + f.name),
+          selectedValue: ddValue,
+          options: Array.isArray(f.options) ? f.options : []
+        }) %>
+      </div>
+    <% }) %>
+  </div>
+</form>

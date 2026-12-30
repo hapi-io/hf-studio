@@ -1,0 +1,323 @@
+<%- include('../layouts/head', { title, isAdminConsole: true }) %>
+
+<div class="workspace-shell">
+  <%- include('../partials/admin-sidebar', { activeNav }) %>
+  <div class="ws-drawer-scrim" data-ws-drawer-scrim hidden></div>
+
+  <main class="ws-main">
+    <header class="ws-header">
+      <div class="ws-header-lead">
+        <button
+          type="button"
+          class="ws-mobile-nav-btn"
+          data-ws-drawer-toggle
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+            <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="ws-header-title-wrap">
+          <nav class="ws-breadcrumbs" aria-label="Breadcrumb">
+            <a href="/admin">Admin Console</a>
+            <span>/</span>
+            <span>Super Admin Management</span>
+          </nav>
+          <h1 class="ws-page-title">Super Admin Management</h1>
+          <p class="ws-page-subtitle">Manage elevated Super Administrator privileges with last-admin protection and full audit logging.</p>
+        </div>
+      </div>
+      <div class="ws-header-actions">
+        <a class="site-btn site-btn--secondary" href="/admin">Back to Dashboard</a>
+      </div>
+    </header>
+
+    <div class="ws-content">
+      <div class="adm-container">
+        <% if (error) { %>
+          <div class="adm-notice adm-notice--error" role="alert">
+            <div class="adm-notice-main">
+              <svg class="adm-notice-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.35" />
+                <path d="M8 5v3.6M8 11h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+              <span><%= error %></span>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (success) { %>
+          <div class="adm-notice adm-notice--success" role="status">
+            <div class="adm-notice-main">
+              <svg class="adm-notice-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.35" />
+                <path d="M5.5 8.1L7.2 9.8L10.7 6.3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span><%= success %></span>
+            </div>
+          </div>
+        <% } %>
+
+        <%
+          const safeFilters = typeof filters !== 'undefined' && filters ? filters : { status: 'all', search: '' };
+          const hasSaFilters = Boolean(safeFilters.search || safeFilters.status !== 'all');
+          const totalMatchedAccounts = superAdmins.length + promotionCandidates.length;
+        %>
+
+        <section class="adm-section" aria-label="Filter Super Admins and Admin candidates">
+          <%- include('../partials/admin-filter-toolbar', {
+            action: '/admin/super-admins',
+            ariaLabel: 'Filter and search privileged accounts',
+            hasActiveFilters: hasSaFilters,
+            searchValue: safeFilters.search,
+            searchPlaceholder: 'Search name, username, email...',
+            searchAriaLabel: 'Search privileged accounts',
+            filters: [
+              {
+                id: 'adm-sa-status-filter',
+                name: 'status',
+                ariaLabel: 'Filter by account status',
+                defaultValue: 'all',
+                value: safeFilters.status,
+                widthClass: 'adm-filter-dropdown--sm',
+                options: [
+                  { value: 'all', label: 'All statuses' },
+                  { value: 'active', label: 'Active' },
+                  { value: 'disabled', label: 'Disabled' }
+                ]
+              }
+            ]
+          }) %>
+
+          <div class="adm-notice adm-notice--error" role="alert" data-admin-filter-error hidden>
+            <div class="adm-notice-main">
+              <svg class="adm-notice-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.35" />
+                <path d="M8 5v3.6M8 11h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+              <span data-admin-filter-error-text></span>
+            </div>
+          </div>
+
+          <div class="adm-result-summary" data-admin-count aria-live="polite">
+            <span><strong><%= totalMatchedAccounts %></strong> privileged account<%= totalMatchedAccounts === 1 ? '' : 's' %> shown · <%= activeSuperAdminCount %> active Super Admin<%= activeSuperAdminCount === 1 ? '' : 's' %></span>
+          </div>
+        </section>
+
+        <div class="adm-results-stack" data-admin-results>
+          <section class="adm-section" aria-labelledby="super-admins-list-heading">
+            <div class="adm-section-head">
+              <div class="adm-section-heading-group">
+                <h2 id="super-admins-list-heading" class="adm-section-title">Super Administrator Accounts (<%= superAdmins.length %>)</h2>
+                <p class="adm-section-desc">Self-modification and removing the last active Super Admin are blocked.</p>
+              </div>
+              <span class="adm-mono"><%= activeSuperAdminCount %> active</span>
+            </div>
+
+            <% if (superAdmins.length === 0) { %>
+              <div class="adm-empty">
+                <h3 class="adm-empty-title">No matching Super Administrators</h3>
+                <p class="adm-empty-copy"><%= hasSaFilters ? 'No Super Administrator accounts matched the current filter.' : 'Verify initial setup or bootstrap configuration.' %></p>
+                <% if (hasSaFilters) { %>
+                  <div class="adm-empty-actions">
+                    <a class="site-btn site-btn--secondary site-btn--sm" href="/admin/super-admins" data-admin-filter-reset>Reset filters</a>
+                  </div>
+                <% } %>
+              </div>
+            <% } else { %>
+              <div class="adm-table-wrap">
+                <table class="adm-table adm-responsive-table">
+                  <thead>
+                    <tr>
+                      <th>Account</th>
+                      <th>Email</th>
+                      <th>Status</th>
+                      <th>Created</th>
+                      <th class="is-actions">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% for (const sa of superAdmins) {
+                      const isSelf = sa.id === currentActorId;
+                      const isLastActive = sa.status === 'active' && activeSuperAdminCount <= 1;
+                      const lockSelfOrLast = isSelf || isLastActive;
+                      const lockReason = isSelf
+                        ? 'You cannot modify your own Super Admin access'
+                        : isLastActive
+                          ? 'Last active Super Admin is protected'
+                          : '';
+                    %>
+                      <tr>
+                        <td data-label="Account">
+                          <div class="adm-cell-primary">
+                            <span class="adm-cell-title">
+                              <%= sa.displayName %><% if (isSelf) { %><span class="adm-you-marker">(you)</span><% } %>
+                            </span>
+                            <span class="adm-cell-sub adm-handle">@<%= sa.username %></span>
+                          </div>
+                        </td>
+                        <td class="adm-email-cell" data-label="Email"><%= sa.email %></td>
+                        <td data-label="Status">
+                          <span class="adm-state <%= sa.status === 'active' ? 'adm-state--active' : 'adm-state--disabled' %>">
+                            <%= sa.status === 'active' ? 'Active' : 'Disabled' %>
+                          </span>
+                        </td>
+                        <td class="adm-timestamp" data-label="Created"><%= new Date(sa.createdAt).toISOString().slice(0, 16).replace('T', ' ') %> UTC</td>
+                        <td class="is-actions" data-label="Actions">
+                          <div class="adm-row-actions">
+                            <form
+                              method="POST"
+                              action="/admin/super-admins/<%= sa.id %>/demote"
+                              data-confirm-action-form
+                              data-confirm-title="Demote Super Admin"
+                              data-confirm-message="Demote @<%= sa.username %> from Super Administrator to standard Admin?"
+                              data-confirm-label="Demote to Admin"
+                              data-confirm-danger="1"
+                            >
+                              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                              <button
+                                type="submit"
+                                class="site-btn site-btn--secondary site-btn--sm"
+                                <% if (lockSelfOrLast) { %>disabled title="<%= lockReason %>"<% } %>
+                              >Demote</button>
+                            </form>
+
+                            <% if (sa.status === 'active') { %>
+                              <form
+                                method="POST"
+                                action="/admin/super-admins/<%= sa.id %>/deactivate"
+                                data-confirm-action-form
+                                data-confirm-title="Deactivate Super Admin"
+                                data-confirm-message="Deactivate @<%= sa.username %> and revoke all active sessions immediately?"
+                                data-confirm-label="Deactivate Account"
+                                data-confirm-danger="1"
+                              >
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                                <button
+                                  type="submit"
+                                  class="site-btn site-btn--danger site-btn--sm"
+                                  <% if (lockSelfOrLast) { %>disabled title="<%= lockReason %>"<% } %>
+                                >Deactivate</button>
+                              </form>
+                            <% } else { %>
+                              <form
+                                method="POST"
+                                action="/admin/super-admins/<%= sa.id %>/activate"
+                                data-confirm-action-form
+                                data-confirm-title="Activate Super Admin"
+                                data-confirm-message="Reactivate Super Administrator account @<%= sa.username %>?"
+                                data-confirm-label="Activate Account"
+                                data-confirm-danger="0"
+                              >
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                                <button
+                                  type="submit"
+                                  class="site-btn site-btn--primary site-btn--sm"
+                                  <% if (isSelf) { %>disabled title="<%= lockReason %>"<% } %>
+                                >Activate</button>
+                              </form>
+                            <% } %>
+                          </div>
+                        </td>
+                      </tr>
+                    <% } %>
+                  </tbody>
+                </table>
+              </div>
+            <% } %>
+          </section>
+
+          <section class="adm-section" aria-labelledby="promote-admins-heading">
+            <div class="adm-section-head">
+              <div class="adm-section-heading-group">
+                <h2 id="promote-admins-heading" class="adm-section-title">Promote Existing Admin Accounts (<%= promotionCandidates.length %>)</h2>
+                <p class="adm-section-desc">Only active Admin accounts can be promoted. Every role change is recorded in the audit log.</p>
+              </div>
+            </div>
+
+            <% if (promotionCandidates.length === 0) { %>
+              <div class="adm-empty">
+                <h3 class="adm-empty-title"><%= hasSaFilters ? 'No matching Admin accounts' : 'No Admin accounts available' %></h3>
+                <p class="adm-empty-copy"><%= hasSaFilters ? 'No Admin candidates matched the current filter.' : 'Assign the Admin role to an account in Users before promoting it.' %></p>
+                <div class="adm-empty-actions">
+                  <% if (hasSaFilters) { %>
+                    <a class="site-btn site-btn--secondary site-btn--sm" href="/admin/super-admins" data-admin-filter-reset>Reset filters</a>
+                  <% } %>
+                  <a class="site-btn site-btn--secondary site-btn--sm" href="/admin/users">Open Users</a>
+                </div>
+              </div>
+            <% } else { %>
+              <div class="adm-table-wrap">
+                <table class="adm-table adm-responsive-table">
+                  <thead>
+                    <tr>
+                      <th>Account</th>
+                      <th>Email</th>
+                      <th>Status</th>
+                      <th>Created</th>
+                      <th class="is-actions">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% for (const candidate of promotionCandidates) {
+                      const isDisabled = candidate.status !== 'active';
+                    %>
+                      <tr>
+                        <td data-label="Account">
+                          <div class="adm-cell-primary">
+                            <span class="adm-cell-title"><%= candidate.displayName %></span>
+                            <span class="adm-cell-sub adm-handle">@<%= candidate.username %></span>
+                          </div>
+                        </td>
+                        <td class="adm-email-cell" data-label="Email"><%= candidate.email %></td>
+                        <td data-label="Status">
+                          <span class="adm-state <%= candidate.status === 'active' ? 'adm-state--active' : 'adm-state--disabled' %>">
+                            <%= candidate.status === 'active' ? 'Active' : 'Disabled' %>
+                          </span>
+                        </td>
+                        <td class="adm-timestamp" data-label="Created"><%= new Date(candidate.createdAt).toISOString().slice(0, 16).replace('T', ' ') %> UTC</td>
+                        <td class="is-actions" data-label="Action">
+                          <form
+                            method="POST"
+                            action="/admin/super-admins/<%= candidate.id %>/promote"
+                            data-confirm-action-form
+                            data-confirm-title="Promote to Super Admin"
+                            data-confirm-message="Promote @<%= candidate.username %> to Super Administrator? They will gain access to Super Admin Management, Registration Requests, and Contact Messages."
+                            data-confirm-label="Promote to Super Admin"
+                            data-confirm-danger="0"
+                          >
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                            <button
+                              type="submit"
+                              class="site-btn site-btn--primary site-btn--sm"
+                              <% if (isDisabled) { %>disabled title="Only active Admin accounts can be promoted"<% } %>
+                            >Promote</button>
+                          </form>
+                        </td>
+                      </tr>
+                    <% } %>
+                  </tbody>
+                </table>
+              </div>
+            <% } %>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="admin-confirm-overlay" data-admin-confirm-overlay hidden role="dialog" aria-modal="true" aria-labelledby="admin-confirm-title" aria-describedby="admin-confirm-message">
+  <div class="admin-confirm-dialog">
+    <h2 id="admin-confirm-title" class="admin-confirm-title" data-admin-confirm-title>Confirm Action</h2>
+    <p id="admin-confirm-message" class="admin-confirm-message" data-admin-confirm-message>Are you sure you want to proceed?</p>
+    <div class="admin-confirm-actions">
+      <button type="button" class="site-btn site-btn--secondary site-btn--sm" data-admin-confirm-cancel>Cancel</button>
+      <button type="button" class="site-btn site-btn--primary site-btn--sm" data-admin-confirm-accept>Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/static/js/pages/admin.js?v=19.7.2"></script>
+<%- include('../layouts/foot') %>

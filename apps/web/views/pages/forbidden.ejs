@@ -1,0 +1,33 @@
+<%
+  const resolvedStatus = typeof statusCode === 'number' && statusCode >= 400 && statusCode <= 599
+    ? statusCode
+    : (typeof errorCode !== 'undefined' && /^\d{3}$/.test(String(errorCode)) ? Number(errorCode) : 403);
+  const resolvedCode = typeof kicker === 'string' && kicker.trim()
+    ? kicker.trim()
+    : (typeof errorCode !== 'undefined' && String(errorCode).trim() ? String(errorCode).trim() : String(resolvedStatus));
+  const resolvedHeading = typeof heading === 'string' && heading.trim()
+    ? heading.trim()
+    : 'Access denied';
+  const resolvedMessage = typeof message === 'string' && message.trim()
+    ? message.trim()
+    : "You don't have permission to access this resource.";
+  const resolvedPrimaryUrl = typeof backUrl === 'string' && backUrl.trim()
+    ? backUrl.trim()
+    : (typeof primaryUrl === 'string' && primaryUrl.trim() ? primaryUrl.trim() : '/');
+  const resolvedPrimaryLabel = typeof backLabel === 'string' && backLabel.trim()
+    ? backLabel.trim()
+    : (typeof primaryLabel === 'string' && primaryLabel.trim() ? primaryLabel.trim() : 'Go to Home');
+%>
+<%- include('../partials/error-page', {
+  title,
+  statusCode: resolvedStatus,
+  errorCode: resolvedCode,
+  heading: resolvedHeading,
+  message: resolvedMessage,
+  primaryUrl: resolvedPrimaryUrl,
+  primaryLabel: resolvedPrimaryLabel,
+  secondaryUrl: typeof secondaryUrl !== 'undefined' ? secondaryUrl : '',
+  secondaryLabel: typeof secondaryLabel !== 'undefined' ? secondaryLabel : '',
+  ogSiteName: typeof ogSiteName !== 'undefined' ? ogSiteName : 'HF Studio',
+  brandImage: typeof brandImage !== 'undefined' ? brandImage : '/assets/hf-studio-logo.png',
+}) %>

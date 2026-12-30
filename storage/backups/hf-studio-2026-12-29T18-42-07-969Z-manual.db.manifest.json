@@ -1,0 +1,49 @@
+{
+  "format": "hf-studio-db-backup-v1",
+  "createdAt": "2026-12-29T18:42:07.985Z",
+  "label": "manual",
+  "backupFileName": "hf-studio-2026-12-29T18-42-07-969Z-manual.db",
+  "byteSize": 188416,
+  "sha256": "a2d5342083feda03d04a90f0baaca2196ffbfb023562fa8580f6695b24efc9d8",
+  "sqliteVersion": "3.54.1",
+  "appliedMigrationCount": 4,
+  "appliedMigrations": [
+    {
+      "hash": "34e28160b49242d2f0a245aec224ff234b591476f3d17f1385ad620cb8d246ef",
+      "createdAt": 1798384715028
+    },
+    {
+      "hash": "ead2adac8cf831a79a9470b065e7fc7610ba1434acc43ee06149ae5e74f7fd08",
+      "createdAt": 1798409923175
+    },
+    {
+      "hash": "6afb5c50d5ecad8cd4f99e86ec9a5d20920db2dfdb4289c4e5e698245c9f5618",
+      "createdAt": 1798445691653
+    },
+    {
+      "hash": "37c66dc3b677907fd7624dfede17ce167903f8fc1e4d90be1d55f0b505b730d8",
+      "createdAt": 1798455731930
+    }
+  ],
+  "tableCount": 7,
+  "tableCounts": {
+    "assets": 0,
+    "audit_logs": 7,
+    "documents": 1,
+    "folders": 0,
+    "pages": 1,
+    "user_sessions": 0,
+    "users": 1
+  },
+  "sourceTableCountsSnapshot": {
+    "assets": 0,
+    "audit_logs": 7,
+    "documents": 1,
+    "folders": 0,
+    "pages": 1,
+    "user_sessions": 0,
+    "users": 1
+  },
+  "integrityOk": true,
+  "foreignKeyViolations": 0
+}

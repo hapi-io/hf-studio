@@ -1,0 +1,26 @@
+<%
+  const resolvedLinkClass = typeof linkClass === 'string' && linkClass.trim()
+    ? linkClass.trim()
+    : 'login-brand-link';
+  const resolvedLogoClass = typeof logoClass === 'string' && logoClass.trim()
+    ? logoClass.trim()
+    : 'login-brand-logo';
+  const resolvedSrc = typeof brandImage === 'string' && brandImage.trim()
+    ? brandImage.trim()
+    : '/assets/hf-studio-logo.png';
+  const resolvedAlt = typeof brandAlt === 'string' && brandAlt.trim()
+    ? brandAlt.trim()
+    : 'HF Studio';
+  const resolvedAriaLabel = typeof ariaLabel === 'string' && ariaLabel.trim()
+    ? ariaLabel.trim()
+    : 'HF Studio — Return to home page';
+%>
+<a class="<%= resolvedLinkClass %>" href="/" aria-label="<%= resolvedAriaLabel %>">
+  <img
+    class="<%= resolvedLogoClass %>"
+    src="<%= resolvedSrc %>"
+    alt="<%= resolvedAlt %>"
+    width="56"
+    height="56"
+  />
+</a>

@@ -1,0 +1,170 @@
+<%- include('../layouts/head', { title, isAdminConsole: true }) %>
+
+<div class="workspace-shell">
+  <%- include('../partials/admin-sidebar', { activeNav }) %>
+  <div class="ws-drawer-scrim" data-ws-drawer-scrim hidden></div>
+
+  <main class="ws-main">
+    <header class="ws-header">
+      <div class="ws-header-lead">
+        <button
+          type="button"
+          class="ws-mobile-nav-btn"
+          data-ws-drawer-toggle
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+            <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="ws-header-title-wrap">
+          <nav class="ws-breadcrumbs" aria-label="Breadcrumb">
+            <a href="/admin">Admin Console</a>
+            <span>/</span>
+            <span>Users</span>
+          </nav>
+          <h1 class="ws-page-title">User Accounts</h1>
+          <p class="ws-page-subtitle">Manage registered HF Studio accounts, roles, and access state.</p>
+        </div>
+      </div>
+      <div class="ws-header-actions">
+        <a class="site-btn site-btn--primary" href="/admin/users/create">+ Create User</a>
+      </div>
+    </header>
+
+    <div class="ws-content">
+      <div class="adm-container">
+        <% if (notice === 'user-deleted') { %>
+          <div class="adm-notice adm-notice--success" role="status">
+            <div class="adm-notice-main">
+              <svg class="adm-notice-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.35" />
+                <path d="M5.5 8.1L7.2 9.8L10.7 6.3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>User account deleted according to the selected project policy.</span>
+            </div>
+          </div>
+        <% } %>
+
+        <%
+          const hasActiveUserFilters = Boolean(filters.search || filters.role !== 'all' || filters.status !== 'all');
+        %>
+
+        <section class="adm-section" aria-label="Registered users">
+          <%- include('../partials/admin-filter-toolbar', {
+            action: '/admin/users',
+            ariaLabel: 'Filter and search user accounts',
+            hasActiveFilters: hasActiveUserFilters,
+            searchValue: filters.search,
+            searchPlaceholder: 'Search name, username, email...',
+            searchAriaLabel: 'Search users',
+            filters: [
+              {
+                id: 'adm-users-role-filter',
+                name: 'role',
+                ariaLabel: 'Filter by role',
+                defaultValue: 'all',
+                value: filters.role,
+                widthClass: 'adm-filter-dropdown--sm',
+                options: [
+                  { value: 'all', label: 'All roles' },
+                  { value: 'super_admin', label: 'Super Admin' },
+                  { value: 'admin', label: 'Admin' },
+                  { value: 'user', label: 'User' }
+                ]
+              },
+              {
+                id: 'adm-users-status-filter',
+                name: 'status',
+                ariaLabel: 'Filter by account status',
+                defaultValue: 'all',
+                value: filters.status,
+                widthClass: 'adm-filter-dropdown--sm',
+                options: [
+                  { value: 'all', label: 'All statuses' },
+                  { value: 'active', label: 'Active' },
+                  { value: 'disabled', label: 'Disabled' }
+                ]
+              }
+            ]
+          }) %>
+
+          <div class="adm-notice adm-notice--error" role="alert" data-admin-filter-error hidden>
+            <div class="adm-notice-main">
+              <svg class="adm-notice-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.35" />
+                <path d="M8 5v3.6M8 11h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+              <span data-admin-filter-error-text></span>
+            </div>
+          </div>
+
+          <div class="adm-result-summary" data-admin-count aria-live="polite">
+            <span><strong><%= usersList.length %></strong> account<%= usersList.length === 1 ? '' : 's' %> shown</span>
+          </div>
+
+          <div class="adm-results" data-admin-results>
+            <% if (usersList.length === 0) { %>
+              <div class="adm-empty">
+                <h2 class="adm-empty-title">No matching accounts</h2>
+                <p class="adm-empty-copy">No accounts matched the current search or filter criteria.</p>
+                <div class="adm-empty-actions">
+                  <% if (hasActiveUserFilters) { %>
+                    <a class="site-btn site-btn--secondary site-btn--sm" href="/admin/users" data-admin-filter-reset>Reset filters</a>
+                  <% } %>
+                  <a class="site-btn site-btn--primary site-btn--sm" href="/admin/users/create">Create User</a>
+                </div>
+              </div>
+            <% } else { %>
+              <div class="adm-table-wrap">
+                <table class="adm-table adm-responsive-table">
+                  <thead>
+                    <tr>
+                      <th>Account</th>
+                      <th>Email</th>
+                      <th>Role</th>
+                      <th>Status</th>
+                      <th class="is-num">Projects</th>
+                      <th class="is-actions">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% for (const u of usersList) { %>
+                      <tr>
+                        <td data-label="Account">
+                          <div class="adm-cell-primary">
+                            <a class="adm-cell-title" href="/admin/users/<%= extractUserUuid(u.id) %>"><%= u.displayName %></a>
+                            <span class="adm-cell-sub adm-handle">@<%= u.username %></span>
+                          </div>
+                        </td>
+                        <td class="adm-email-cell" data-label="Email"><%= u.email %></td>
+                        <td data-label="Role">
+                          <span class="adm-role <%= u.role === 'super_admin' ? 'adm-role--super_admin' : u.role === 'admin' ? 'adm-role--admin' : '' %>">
+                            <%= u.role === 'super_admin' ? 'Super Admin' : u.role === 'admin' ? 'Admin' : 'User' %>
+                          </span>
+                        </td>
+                        <td data-label="Status">
+                          <span class="adm-state <%= u.status === 'active' ? 'adm-state--active' : 'adm-state--disabled' %>">
+                            <%= u.status === 'active' ? 'Active' : 'Disabled' %>
+                          </span>
+                        </td>
+                        <td class="is-num adm-mono" data-label="Projects"><%= u.projectCount %></td>
+                        <td class="is-actions" data-label="Action">
+                          <a class="site-btn site-btn--secondary site-btn--sm" href="/admin/users/<%= extractUserUuid(u.id) %>">Manage</a>
+                        </td>
+                      </tr>
+                    <% } %>
+                  </tbody>
+                </table>
+              </div>
+            <% } %>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="module" src="/static/js/pages/admin.js?v=19.7.2"></script>
+<%- include('../layouts/foot') %>

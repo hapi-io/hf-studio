@@ -1,0 +1,234 @@
+<%- include('../layouts/head', { title, isAdminConsole: true }) %>
+
+<div class="workspace-shell">
+  <%- include('../partials/admin-sidebar', { activeNav }) %>
+  <div class="ws-drawer-scrim" data-ws-drawer-scrim hidden></div>
+
+  <main class="ws-main">
+    <header class="ws-header">
+      <div class="ws-header-lead">
+        <button
+          type="button"
+          class="ws-mobile-nav-btn"
+          data-ws-drawer-toggle
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+            <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="ws-header-title-wrap">
+          <nav class="ws-breadcrumbs" aria-label="Breadcrumb">
+            <span>Admin Console</span>
+            <span>/</span>
+            <span>Dashboard</span>
+          </nav>
+          <h1 class="ws-page-title">Administrator Overview</h1>
+          <p class="ws-page-subtitle">Monitor user accounts, project storage totals, and security audit events.</p>
+        </div>
+      </div>
+      <div class="ws-header-actions">
+        <a class="site-btn site-btn--primary" href="/admin/users/create">+ Create User Account</a>
+      </div>
+    </header>
+
+    <div class="ws-content">
+      <div class="adm-container">
+        <section class="adm-metrics-strip" aria-label="System metrics">
+          <div class="adm-metric">
+            <span class="adm-metric-label">Total Accounts</span>
+            <span class="adm-metric-value"><%= stats.totalUsers %></span>
+            <span class="adm-metric-meta"><%= stats.activeAdmins %> active admin<%= stats.activeAdmins === 1 ? '' : 's' %></span>
+          </div>
+          <div class="adm-metric">
+            <span class="adm-metric-label">Active Users</span>
+            <span class="adm-metric-value"><%= stats.activeUsers %></span>
+            <span class="adm-metric-meta"><%= stats.disabledUsers %> disabled</span>
+          </div>
+          <div class="adm-metric">
+            <span class="adm-metric-label">Stored Projects</span>
+            <span class="adm-metric-value"><%= stats.totalProjects %></span>
+            <span class="adm-metric-meta"><%= stats.totalProjects - stats.trashedProjects %> active</span>
+          </div>
+          <div class="adm-metric">
+            <span class="adm-metric-label">Trashed Projects</span>
+            <span class="adm-metric-value"><%= stats.trashedProjects %></span>
+            <span class="adm-metric-meta">Recoverable per user</span>
+          </div>
+        </section>
+
+        <% if (isSuperAdmin && superAdminCounts) { %>
+          <section class="adm-section" aria-labelledby="admin-queues-heading">
+            <div class="adm-section-head">
+              <div class="adm-section-heading-group">
+                <h2 id="admin-queues-heading" class="adm-section-title">Queues &amp; Access</h2>
+              </div>
+            </div>
+            <div class="adm-queue-list">
+              <a class="adm-queue-row" href="/admin/registration-requests">
+                <div class="adm-queue-info">
+                  <span class="adm-queue-title">Registration Requests</span>
+                  <span class="adm-queue-meta">Review public account applications</span>
+                </div>
+                <div class="adm-queue-right">
+                  <span class="adm-queue-count <%= superAdminCounts.pendingRegistrations > 0 ? 'has-items' : '' %>">
+                    <%= superAdminCounts.pendingRegistrations %> pending
+                  </span>
+                  <svg class="adm-queue-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+              </a>
+              <a class="adm-queue-row" href="/admin/messages">
+                <div class="adm-queue-info">
+                  <span class="adm-queue-title">Contact Messages</span>
+                  <span class="adm-queue-meta">Public contact form submissions</span>
+                </div>
+                <div class="adm-queue-right">
+                  <span class="adm-queue-count <%= superAdminCounts.unreadMessages > 0 ? 'has-items' : '' %>">
+                    <%= superAdminCounts.unreadMessages %> unread
+                  </span>
+                  <svg class="adm-queue-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+              </a>
+              <a class="adm-queue-row" href="/admin/password-recovery-requests">
+                <div class="adm-queue-info">
+                  <span class="adm-queue-title">Password Recovery</span>
+                  <span class="adm-queue-meta">Generate one-time manual reset links</span>
+                </div>
+                <div class="adm-queue-right">
+                  <span class="adm-queue-count <%= (superAdminCounts.pendingRecoveries || 0) > 0 ? 'has-items' : '' %>">
+                    <%= superAdminCounts.pendingRecoveries || 0 %> active
+                  </span>
+                  <svg class="adm-queue-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+              </a>
+              <a class="adm-queue-row" href="/admin/super-admins">
+                <div class="adm-queue-info">
+                  <span class="adm-queue-title">Super Admin Management</span>
+                  <span class="adm-queue-meta">Promote, demote, or toggle elevated accounts</span>
+                </div>
+                <div class="adm-queue-right">
+                  <span class="adm-queue-count">Manage</span>
+                  <svg class="adm-queue-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+              </a>
+            </div>
+          </section>
+        <% } else if (superAdminCounts) { %>
+          <section class="adm-section" aria-labelledby="admin-recovery-queue-heading">
+            <div class="adm-section-head">
+              <div class="adm-section-heading-group">
+                <h2 id="admin-recovery-queue-heading" class="adm-section-title">Queue</h2>
+              </div>
+            </div>
+            <div class="adm-queue-list">
+              <a class="adm-queue-row" href="/admin/password-recovery-requests">
+                <div class="adm-queue-info">
+                  <span class="adm-queue-title">Password Recovery Requests</span>
+                  <span class="adm-queue-meta">Review requests and issue manual reset links</span>
+                </div>
+                <div class="adm-queue-right">
+                  <span class="adm-queue-count <%= (superAdminCounts.pendingRecoveries || 0) > 0 ? 'has-items' : '' %>">
+                    <%= superAdminCounts.pendingRecoveries || 0 %> active
+                  </span>
+                  <svg class="adm-queue-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+              </a>
+            </div>
+          </section>
+        <% } %>
+
+        <div class="adm-split-grid">
+          <section class="adm-section" aria-labelledby="recent-accounts-heading">
+            <div class="adm-section-head">
+              <h2 id="recent-accounts-heading" class="adm-section-title">Recent Accounts</h2>
+              <a class="adm-section-link" href="/admin/users">Manage all</a>
+            </div>
+            <% if (recentUsers.length === 0) { %>
+              <div class="adm-empty">
+                <h3 class="adm-empty-title">No accounts yet</h3>
+                <p class="adm-empty-copy">Create a user account to grant access to HF Studio.</p>
+                <div class="adm-empty-actions">
+                  <a class="site-btn site-btn--primary site-btn--sm" href="/admin/users/create">Create User Account</a>
+                </div>
+              </div>
+            <% } else { %>
+              <div class="adm-table-wrap">
+                <table class="adm-table adm-responsive-table">
+                  <thead>
+                    <tr>
+                      <th>Account</th>
+                      <th>Role</th>
+                      <th>Status</th>
+                      <th class="is-num">Projects</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% for (const u of recentUsers) { %>
+                      <tr>
+                        <td data-label="Account">
+                          <div class="adm-cell-primary">
+                            <a class="adm-cell-title" href="/admin/users/<%= extractUserUuid(u.id) %>"><%= u.displayName %></a>
+                            <span class="adm-cell-sub adm-handle">@<%= u.username %></span>
+                          </div>
+                        </td>
+                        <td data-label="Role">
+                          <span class="adm-role <%= u.role === 'super_admin' ? 'adm-role--super_admin' : u.role === 'admin' ? 'adm-role--admin' : '' %>">
+                            <%= u.role === 'super_admin' ? 'Super Admin' : u.role === 'admin' ? 'Admin' : 'User' %>
+                          </span>
+                        </td>
+                        <td data-label="Status">
+                          <span class="adm-state <%= u.status === 'active' ? 'adm-state--active' : 'adm-state--disabled' %>">
+                            <%= u.status === 'active' ? 'Active' : 'Disabled' %>
+                          </span>
+                        </td>
+                        <td class="is-num adm-mono" data-label="Projects"><%= u.projectCount %></td>
+                      </tr>
+                    <% } %>
+                  </tbody>
+                </table>
+              </div>
+            <% } %>
+          </section>
+
+          <section class="adm-section" aria-labelledby="audit-log-heading">
+            <div class="adm-section-head">
+              <h2 id="audit-log-heading" class="adm-section-title">Recent Events</h2>
+            </div>
+            <% if (stats.recentLogs.length === 0) { %>
+              <div class="adm-empty">
+                <h3 class="adm-empty-title">No audit events</h3>
+                <p class="adm-empty-copy">Security and workspace events will appear here.</p>
+              </div>
+            <% } else { %>
+              <div class="adm-audit-list">
+                <% for (const entry of stats.recentLogs.slice(0, 6)) { %>
+                  <div class="adm-audit-item">
+                    <div class="adm-audit-main">
+                      <span class="adm-audit-action"><%= entry.action %></span>
+                      <span class="adm-audit-actor"><%= entry.actorUsername ? `@${entry.actorUsername}` : 'System' %></span>
+                    </div>
+                    <span class="adm-timestamp"><%= new Date(entry.createdAt).toISOString().slice(0, 16).replace('T', ' ') %> UTC</span>
+                  </div>
+                <% } %>
+              </div>
+            <% } %>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="module" src="/static/js/components/workspaceDrawer.js"></script>
+<%- include('../layouts/foot') %>

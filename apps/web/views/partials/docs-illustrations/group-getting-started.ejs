@@ -1,0 +1,282 @@
+<% if (id === 'welcome-platform') { %>
+  <svg class="docs-ill-svg" width="640" height="240" viewBox="0 0 640 240" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="240" rx="6" class="dill-rect-bg" />
+    <!-- Top Hub Node -->
+    <rect x="200" y="20" width="240" height="54" rx="8" class="dill-panel" />
+    <rect x="214" y="33" width="28" height="28" rx="6" class="dill-accent-fill" />
+    <path d="M222 41h12v4h-8v3h6v4h-6v5h-4V41Z" fill="#ffffff" />
+    <text x="252" y="44" class="dill-text-main">HF Studio Workspace</text>
+    <text x="252" y="61" class="dill-text-sub">One sign-in · Private folders</text>
+
+    <!-- Connector Lines -->
+    <path d="M320 74v28M104 102h432M104 102v24M248 102v24M392 102v24M536 102v24" class="dill-stroke-line" />
+    <path d="M320 74v28H104v24" class="dill-accent-stroke" />
+
+    <!-- Active HF Frame Card -->
+    <rect x="34" y="126" width="140" height="90" rx="8" class="dill-accent-soft" />
+    <text x="50" y="152" class="dill-text-main">HF Frame</text>
+    <text x="50" y="170" class="dill-text-sub">Vector &amp; UI Editor</text>
+    <rect x="50" y="184" width="68" height="20" rx="4" class="dill-accent-fill" />
+    <text x="84" y="198" text-anchor="middle" class="dill-text-on-accent">Available</text>
+
+    <!-- Coming Soon App Cards -->
+    <rect x="188" y="126" width="120" height="90" rx="8" class="dill-panel" />
+    <text x="204" y="152" class="dill-text-main">HF Cut</text>
+    <text x="204" y="170" class="dill-text-sub">Video Editing</text>
+    <text x="204" y="196" class="dill-text-mono">Coming Soon</text>
+
+    <rect x="324" y="126" width="120" height="90" rx="8" class="dill-panel" />
+    <text x="340" y="152" class="dill-text-main">HF Deck</text>
+    <text x="340" y="170" class="dill-text-sub">Presentations</text>
+    <text x="340" y="196" class="dill-text-mono">Coming Soon</text>
+
+    <rect x="460" y="126" width="146" height="90" rx="8" class="dill-panel" />
+    <text x="476" y="152" class="dill-text-main">HF Sketch &amp; Doc</text>
+    <text x="476" y="170" class="dill-text-sub">Drawing &amp; Notes</text>
+    <text x="476" y="196" class="dill-text-mono">Coming Soon</text>
+  </svg>
+<% } else if (id === 'welcome-suite') { %>
+  <svg class="docs-ill-svg" width="640" height="240" viewBox="0 0 640 240" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="240" rx="6" class="dill-rect-bg" />
+    <rect x="24" y="22" width="592" height="196" rx="8" class="dill-panel" />
+    <text x="42" y="48" class="dill-text-main">HF Studio Application Index</text>
+    <line x1="24" y1="62" x2="616" y2="62" class="dill-stroke-line" />
+
+    <!-- Row 1: Available -->
+    <rect x="40" y="74" width="560" height="34" rx="6" class="dill-accent-soft" />
+    <rect x="52" y="81" width="20" height="20" rx="4" class="dill-accent-fill" />
+    <text x="82" y="95" class="dill-text-main">HF Frame</text>
+    <text x="190" y="95" class="dill-text-sub">Frames, vector shapes, components, prototyping &amp; handoff</text>
+    <text x="546" y="95" class="dill-text-accent">Available</text>
+
+    <!-- Rows 2-5: Coming Soon -->
+    <rect x="40" y="114" width="560" height="22" rx="4" class="dill-panel-2" />
+    <text x="54" y="129" class="dill-text-mono">CU</text>
+    <text x="82" y="129" class="dill-text-sub">HF Cut — Timeline video editing</text>
+    <text x="524" y="129" class="dill-text-mono">Coming Soon</text>
+
+    <rect x="40" y="140" width="560" height="22" rx="4" class="dill-panel-2" />
+    <text x="54" y="155" class="dill-text-mono">DE</text>
+    <text x="82" y="155" class="dill-text-sub">HF Deck — Slide &amp; deck authoring</text>
+    <text x="524" y="155" class="dill-text-mono">Coming Soon</text>
+
+    <rect x="40" y="166" width="560" height="22" rx="4" class="dill-panel-2" />
+    <text x="54" y="181" class="dill-text-mono">SK</text>
+    <text x="82" y="181" class="dill-text-sub">HF Sketch — Freehand drawing &amp; illustration</text>
+    <text x="524" y="181" class="dill-text-mono">Coming Soon</text>
+
+    <rect x="40" y="192" width="560" height="22" rx="4" class="dill-panel-2" />
+    <text x="54" y="207" class="dill-text-mono">DO</text>
+    <text x="82" y="207" class="dill-text-sub">HF Doc — Structured documents &amp; notes</text>
+    <text x="524" y="207" class="dill-text-mono">Coming Soon</text>
+  </svg>
+<% } else if (id === 'welcome-demo-vs-account') { %>
+  <svg class="docs-ill-svg" width="640" height="230" viewBox="0 0 640 230" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="230" rx="6" class="dill-rect-bg" />
+    <!-- Left Card: Live Demo -->
+    <rect x="24" y="22" width="284" height="186" rx="8" class="dill-panel" />
+    <rect x="40" y="38" width="124" height="22" rx="4" class="dill-amber-soft" />
+    <text x="102" y="53" text-anchor="middle" class="dill-text-main">Live Demo</text>
+    <text x="40" y="84" class="dill-text-main">Instant Sandbox</text>
+    <text x="40" y="106" class="dill-text-sub">• No login required</text>
+    <text x="40" y="126" class="dill-text-sub">• 3 starter pages to explore</text>
+    <text x="40" y="146" class="dill-text-sub">• Runs in memory (resets on reload)</text>
+    <text x="40" y="166" class="dill-text-sub">• Export &amp; Web-to-Frame Page Insert</text>
+    <text x="40" y="190" class="dill-text-mono">Session only · Not saved</text>
+
+    <!-- Right Card: Signed-in Workspace -->
+    <rect x="332" y="22" width="284" height="186" rx="8" class="dill-panel" />
+    <rect x="348" y="38" width="154" height="22" rx="4" class="dill-accent-soft" />
+    <text x="425" y="53" text-anchor="middle" class="dill-text-accent">Signed-in Workspace</text>
+    <text x="348" y="84" class="dill-text-main">Persistent Projects</text>
+    <text x="348" y="106" class="dill-text-sub">• Automatic saving &amp; Trash restore</text>
+    <text x="348" y="126" class="dill-text-sub">• Personal nested folders &amp; search</text>
+    <text x="348" y="146" class="dill-text-sub">• Custom Font Manager uploads</text>
+    <text x="348" y="166" class="dill-text-sub">• Private &amp; public Share links</text>
+    <text x="348" y="190" class="dill-text-mono">Saved continuously</text>
+  </svg>
+<% } else if (id === 'accounts-login') { %>
+  <svg class="docs-ill-svg" width="640" height="230" viewBox="0 0 640 230" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="230" rx="6" class="dill-rect-bg" />
+    <!-- Sign In Card -->
+    <rect x="36" y="22" width="232" height="186" rx="8" class="dill-panel" />
+    <text x="152" y="48" text-anchor="middle" class="dill-text-main">Sign in to HF Studio</text>
+    <rect x="56" y="64" width="192" height="28" rx="5" class="dill-panel-2" />
+    <text x="66" y="82" class="dill-text-sub">Username or email</text>
+    <rect x="56" y="100" width="192" height="28" rx="5" class="dill-panel-2" />
+    <text x="66" y="118" class="dill-text-sub">••••••••••••</text>
+    <circle cx="232" cy="114" r="5" class="dill-stroke-line" />
+    <rect x="56" y="140" width="192" height="30" rx="6" class="dill-accent-fill" />
+    <text x="152" y="159" text-anchor="middle" class="dill-text-on-accent">Log In</text>
+    <text x="152" y="190" text-anchor="middle" class="dill-text-mono">Forgot password? · Create one</text>
+
+    <!-- Arrows -->
+    <path d="M278 96h72" class="dill-accent-stroke" />
+    <polygon points="348,91 358,96 348,101" class="dill-accent-fill" />
+    <path d="M278 152h72" class="dill-stroke-line" />
+    <polygon points="348,147 358,152 348,157" class="dill-text-sub" />
+
+    <!-- Destinations -->
+    <rect x="368" y="48" width="236" height="66" rx="8" class="dill-accent-soft" />
+    <text x="384" y="74" class="dill-text-main">Your Workspace (Recent)</text>
+    <text x="384" y="94" class="dill-text-sub">Standard sign-in opens your files directly</text>
+
+    <rect x="368" y="130" width="236" height="66" rx="8" class="dill-panel" />
+    <text x="384" y="156" class="dill-text-main">First-Time Password Setup</text>
+    <text x="384" y="176" class="dill-text-sub">Shown if issued a temporary password</text>
+  </svg>
+<% } else if (id === 'accounts-recovery') { %>
+  <svg class="docs-ill-svg" width="640" height="220" viewBox="0 0 640 220" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="220" rx="6" class="dill-rect-bg" />
+    <rect x="28" y="32" width="176" height="156" rx="8" class="dill-panel" />
+    <text x="44" y="60" class="dill-text-main">Request Account</text>
+    <text x="44" y="82" class="dill-text-sub">Username &amp; email</text>
+    <text x="44" y="102" class="dill-text-sub">Display name</text>
+    <text x="44" y="122" class="dill-text-sub">Min 8-char password</text>
+    <rect x="44" y="142" width="144" height="26" rx="5" class="dill-accent-soft" />
+    <text x="116" y="159" text-anchor="middle" class="dill-text-accent">Request Account</text>
+
+    <rect x="232" y="32" width="176" height="156" rx="8" class="dill-panel" />
+    <text x="248" y="60" class="dill-text-main">Forgot Password</text>
+    <text x="248" y="82" class="dill-text-sub">Enter registered email</text>
+    <text x="248" y="102" class="dill-text-sub">Administrator issues</text>
+    <text x="248" y="122" class="dill-text-sub">single-use 24h link</text>
+    <rect x="248" y="142" width="144" height="26" rx="5" class="dill-purple-soft" />
+    <text x="320" y="159" text-anchor="middle" class="dill-text-main">Reset via Link</text>
+
+    <rect x="436" y="32" width="176" height="156" rx="8" class="dill-panel" />
+    <text x="452" y="60" class="dill-text-main">Contact Support</text>
+    <text x="452" y="82" class="dill-text-sub">Name &amp; email address</text>
+    <text x="452" y="102" class="dill-text-sub">Subject &amp; message</text>
+    <text x="452" y="122" class="dill-text-sub">10 to 4,000 chars</text>
+    <rect x="452" y="142" width="144" height="26" rx="5" class="dill-green-soft" />
+    <text x="524" y="159" text-anchor="middle" class="dill-text-main">Send Message</text>
+  </svg>
+<% } else if (id === 'accounts-settings') { %>
+  <svg class="docs-ill-svg" width="640" height="230" viewBox="0 0 640 230" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="230" rx="6" class="dill-rect-bg" />
+    <!-- Account Profile -->
+    <rect x="28" y="22" width="276" height="186" rx="8" class="dill-panel" />
+    <text x="46" y="48" class="dill-text-main">Account Profile</text>
+    <line x1="28" y1="60" x2="304" y2="60" class="dill-stroke-line" />
+    <text x="46" y="84" class="dill-text-sub">Display Name</text><text x="160" y="84" class="dill-text-main">Alex Rivera</text>
+    <text x="46" y="112" class="dill-text-sub">Username</text><text x="160" y="112" class="dill-text-mono">@alex</text>
+    <text x="46" y="140" class="dill-text-sub">Email</text><text x="160" y="140" class="dill-text-main">alex@studio.local</text>
+    <text x="46" y="168" class="dill-text-sub">Workspace</text><text x="160" y="168" class="dill-text-mono">12 active · 2 folders</text>
+
+    <!-- Change Password -->
+    <rect x="336" y="22" width="276" height="186" rx="8" class="dill-panel" />
+    <text x="354" y="48" class="dill-text-main">Change Password</text>
+    <line x1="336" y1="60" x2="612" y2="60" class="dill-stroke-line" />
+    <rect x="354" y="72" width="240" height="26" rx="5" class="dill-panel-2" />
+    <text x="364" y="89" class="dill-text-sub">Current Password</text>
+    <rect x="354" y="106" width="240" height="26" rx="5" class="dill-panel-2" />
+    <text x="364" y="123" class="dill-text-sub">New Password (8+ chars)</text>
+    <rect x="354" y="140" width="240" height="26" rx="5" class="dill-panel-2" />
+    <text x="364" y="157" class="dill-text-sub">Confirm New Password</text>
+    <rect x="354" y="174" width="144" height="24" rx="5" class="dill-accent-fill" />
+    <text x="426" y="190" text-anchor="middle" class="dill-text-on-accent">Update Password</text>
+  </svg>
+<% } else if (id === 'workspace-overview') { %>
+  <svg class="docs-ill-svg" width="640" height="240" viewBox="0 0 640 240" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="240" rx="6" class="dill-rect-bg" />
+    <!-- Sidebar -->
+    <rect x="20" y="18" width="166" height="204" rx="8" class="dill-panel" />
+    <text x="34" y="42" class="dill-text-main">HF Studio</text>
+    <rect x="30" y="54" width="146" height="24" rx="5" class="dill-panel-2" />
+    <text x="40" y="70" class="dill-text-sub">Search projects...</text>
+    <rect x="30" y="88" width="146" height="24" rx="5" class="dill-accent-soft" />
+    <text x="40" y="104" class="dill-text-accent">All Projects</text>
+    <text x="40" y="128" class="dill-text-sub">Recent</text>
+    <text x="40" y="148" class="dill-text-sub">Trash</text>
+    <line x1="30" y1="162" x2="176" y2="162" class="dill-stroke-line" />
+    <text x="34" y="180" class="dill-text-mono">FOLDERS (+ New)</text>
+    <text x="42" y="200" class="dill-text-sub">▸ Product UI</text>
+    <text x="42" y="216" class="dill-text-sub">▸ Brand Kit</text>
+
+    <!-- Main Workspace Area -->
+    <rect x="198" y="18" width="422" height="204" rx="8" class="dill-panel" />
+    <text x="216" y="44" class="dill-text-main">All Projects</text>
+    <rect x="512" y="26" width="92" height="26" rx="5" class="dill-accent-fill" />
+    <text x="558" y="43" text-anchor="middle" class="dill-text-on-accent">+ Create ▾</text>
+
+    <!-- + Create Menu Popup -->
+    <rect x="444" y="56" width="160" height="84" rx="6" class="dill-panel-2" />
+    <text x="456" y="76" class="dill-text-main">HF Frame</text>
+    <text x="456" y="96" class="dill-text-sub">New Folder</text>
+    <line x1="452" y1="106" x2="596" y2="106" class="dill-stroke-line" />
+    <text x="456" y="126" class="dill-text-mono">HF Cut/Deck (Soon)</text>
+
+    <!-- Project Cards -->
+    <rect x="216" y="72" width="104" height="126" rx="6" class="dill-panel-2" />
+    <rect x="224" y="80" width="88" height="68" rx="4" class="dill-accent-soft" />
+    <text x="224" y="168" class="dill-text-main">Mobile App</text>
+    <text x="224" y="185" class="dill-text-mono">HF Frame</text>
+
+    <rect x="330" y="72" width="104" height="126" rx="6" class="dill-panel-2" />
+    <rect x="338" y="80" width="88" height="68" rx="4" class="dill-purple-soft" />
+    <text x="338" y="168" class="dill-text-main">Web Design</text>
+    <text x="338" y="185" class="dill-text-mono">HF Frame</text>
+  </svg>
+<% } else if (id === 'workspace-filter-sort') { %>
+  <svg class="docs-ill-svg" width="640" height="230" viewBox="0 0 640 230" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="230" rx="6" class="dill-rect-bg" />
+    <!-- Top Filter/Sort Toolbar -->
+    <rect x="24" y="20" width="592" height="44" rx="8" class="dill-panel" />
+    <rect x="38" y="29" width="170" height="26" rx="5" class="dill-panel-2" />
+    <text x="50" y="46" class="dill-text-sub">Search in workspace...</text>
+    <rect x="220" y="29" width="116" height="26" rx="5" class="dill-accent-soft" />
+    <text x="232" y="46" class="dill-text-accent">HF Frame ▾</text>
+    <rect x="348" y="29" width="150" height="26" rx="5" class="dill-panel-2" />
+    <text x="360" y="46" class="dill-text-main">Last modified ▾</text>
+    <rect x="512" y="29" width="90" height="26" rx="5" class="dill-panel-2" />
+    <text x="557" y="46" text-anchor="middle" class="dill-text-main">Grid | List</text>
+
+    <!-- List View Preview -->
+    <rect x="24" y="78" width="592" height="130" rx="8" class="dill-panel" />
+    <text x="42" y="102" class="dill-text-mono">NAME</text>
+    <text x="260" y="102" class="dill-text-mono">ACTIVE IN</text>
+    <text x="400" y="102" class="dill-text-mono">LAST MODIFIED</text>
+    <line x1="24" y1="112" x2="616" y2="112" class="dill-stroke-line" />
+
+    <text x="42" y="138" class="dill-text-main">Checkout Flow v2</text>
+    <text x="260" y="138" class="dill-text-accent">HF Frame</text>
+    <text x="400" y="138" class="dill-text-sub">Just now</text>
+    <line x1="36" y1="150" x2="604" y2="150" class="dill-stroke-line" />
+
+    <text x="42" y="176" class="dill-text-main">Iconography System</text>
+    <text x="260" y="176" class="dill-text-accent">HF Frame</text>
+    <text x="400" y="176" class="dill-text-sub">2 hours ago</text>
+  </svg>
+<% } else { %>
+  <svg class="docs-ill-svg" width="640" height="230" viewBox="0 0 640 230" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="230" rx="6" class="dill-rect-bg" />
+    <!-- Marquee Multi-select -->
+    <rect x="28" y="22" width="356" height="186" rx="8" class="dill-panel" />
+    <rect x="44" y="38" width="146" height="92" rx="6" class="dill-accent-soft" />
+    <text x="58" y="68" class="dill-text-main">Header Kit</text>
+    <text x="58" y="88" class="dill-text-accent">✓ Selected</text>
+    <rect x="206" y="38" width="146" height="92" rx="6" class="dill-accent-soft" />
+    <text x="220" y="68" class="dill-text-main">Onboarding</text>
+    <text x="220" y="88" class="dill-text-accent">✓ Selected</text>
+    <rect x="38" y="32" width="322" height="106" rx="4" class="dill-magenta-dash" />
+
+    <!-- Batch bar -->
+    <rect x="44" y="152" width="324" height="38" rx="6" class="dill-panel-2" />
+    <text x="58" y="175" class="dill-text-main">2 selected</text>
+    <text x="152" y="175" class="dill-text-accent">Duplicate</text>
+    <text x="226" y="175" class="dill-text-accent">Move</text>
+    <text x="278" y="175" class="dill-text-sub">Move to Trash</text>
+
+    <!-- Trash & Restore -->
+    <rect x="404" y="22" width="208" height="186" rx="8" class="dill-panel" />
+    <text x="422" y="48" class="dill-text-main">Trash Recovery</text>
+    <rect x="422" y="64" width="172" height="58" rx="6" class="dill-panel-2" />
+    <text x="434" y="86" class="dill-text-main">Archive Drafts</text>
+    <text x="434" y="106" class="dill-text-mono">Folder + 3 files</text>
+    <rect x="422" y="136" width="84" height="28" rx="5" class="dill-green-soft" />
+    <text x="464" y="154" text-anchor="middle" class="dill-text-main">Restore</text>
+    <rect x="514" y="136" width="80" height="28" rx="5" class="dill-amber-soft" />
+    <text x="554" y="154" text-anchor="middle" class="dill-text-sub">Delete</text>
+  </svg>
+<% } %>

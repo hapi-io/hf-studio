@@ -1,0 +1,264 @@
+:root {
+  color-scheme: dark;
+  --bg: #141519;
+  --surface: #1d1f25;
+  --border: #2e323c;
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --warn-bg: #2f2514;
+  --warn-border: #8a6423;
+  --warn-text: #fde68a;
+  --err: #fca5a5;
+  --ok: #86efac;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  width: 340px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.hfc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  background: #181a20;
+}
+
+.hfc-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.hfc-brand-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #60a5fa, #a78bfa);
+}
+
+.hfc-version {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.hfc-main {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hfc-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hfc-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.hfc-url {
+  margin: 0;
+  word-break: break-all;
+  color: var(--text);
+  font-size: 11.5px;
+}
+
+.hfc-warning {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-text);
+  border-radius: 6px;
+  padding: 7px 8px;
+  font-size: 11px;
+}
+
+.hfc-row {
+  display: flex;
+  gap: 6px;
+}
+
+.hfc-input {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 6px 8px;
+  font-size: 11.5px;
+}
+
+.hfc-input:focus-visible,
+.hfc-btn:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 1px;
+}
+
+.hfc-btn {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hfc-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hfc-btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.hfc-btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.hfc-btn-secondary {
+  background: #272a33;
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.hfc-btn-secondary:hover:not(:disabled) {
+  background: #313540;
+}
+
+.hfc-actions {
+  display: flex;
+  flex-direction: column;
+}
+
+.hfc-status {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.hfc-status.is-ok {
+  color: var(--ok);
+}
+
+.hfc-status.is-err {
+  color: var(--err);
+}
+
+.hfc-review-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hfc-badge {
+  font-size: 10px;
+  color: var(--ok);
+  border: 1px solid rgba(134, 239, 172, 0.35);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+
+.hfc-page-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.hfc-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 0;
+}
+
+.hfc-metrics div {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px;
+  text-align: center;
+}
+
+.hfc-metrics dt {
+  font-size: 9.5px;
+  color: var(--muted);
+}
+
+.hfc-metrics dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+.hfc-hash {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.hfc-diag-list {
+  margin: 0;
+  padding-left: 16px;
+  max-height: 76px;
+  overflow-y: auto;
+  color: var(--warn-text);
+  font-size: 10.5px;
+}
+
+.hfc-upload-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.hfc-message {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+  min-height: 16px;
+}
+
+.hfc-message.is-ok {
+  color: var(--ok);
+}
+
+.hfc-message.is-err {
+  color: var(--err);
+}
+
+.hfc-footer {
+  padding: 8px 14px 12px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
+}

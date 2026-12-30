@@ -1,0 +1,13 @@
+<%- include('../partials/error-page', {
+  title,
+  statusCode: typeof statusCode !== 'undefined' ? statusCode : 500,
+  errorCode: typeof errorCode !== 'undefined' ? errorCode : String(typeof statusCode !== 'undefined' ? statusCode : 500),
+  heading: typeof heading !== 'undefined' ? heading : 'Something went wrong',
+  message: typeof message !== 'undefined' ? message : 'An unexpected error occurred. Please try again later.',
+  primaryUrl: typeof primaryUrl !== 'undefined' ? primaryUrl : (typeof backUrl !== 'undefined' ? backUrl : '/'),
+  primaryLabel: typeof primaryLabel !== 'undefined' ? primaryLabel : (typeof backLabel !== 'undefined' ? backLabel : 'Go to Home'),
+  secondaryUrl: typeof secondaryUrl !== 'undefined' ? secondaryUrl : '',
+  secondaryLabel: typeof secondaryLabel !== 'undefined' ? secondaryLabel : '',
+  ogSiteName: typeof ogSiteName !== 'undefined' ? ogSiteName : 'HF Studio',
+  brandImage: typeof brandImage !== 'undefined' ? brandImage : '/assets/hf-studio-logo.png',
+}) %>

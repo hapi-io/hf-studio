@@ -1,0 +1,281 @@
+<% if (id === 'components-main-instance') { %>
+  <svg class="docs-ill-svg" width="640" height="220" viewBox="0 0 640 220" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="220" rx="6" class="dill-rect-bg" />
+    <!-- Main Component -->
+    <rect x="30" y="42" width="204" height="136" rx="8" class="dill-purple-soft" />
+    <text x="48" y="68" class="dill-text-main">❖ Main Component</text>
+    <rect x="48" y="88" width="168" height="44" rx="7" class="dill-accent-fill" />
+    <text x="132" y="114" text-anchor="middle" class="dill-text-on-accent">Continue</text>
+    <text x="48" y="158" class="dill-text-mono">Create: Ctrl+Alt+K</text>
+
+    <!-- Sync Arrows -->
+    <path d="M238 88h82" class="dill-accent-stroke" />
+    <polygon points="318,83 328,88 318,93" class="dill-accent-fill" />
+    <path d="M238 148h82" class="dill-accent-stroke" />
+    <polygon points="318,143 328,148 318,153" class="dill-accent-fill" />
+
+    <!-- Linked Instances -->
+    <rect x="336" y="26" width="276" height="80" rx="8" class="dill-panel" />
+    <text x="354" y="52" class="dill-text-sub">◇ Instance 1 (Syncs from Main)</text>
+    <rect x="354" y="62" width="168" height="32" rx="6" class="dill-accent-fill" />
+    <text x="438" y="82" text-anchor="middle" class="dill-text-on-accent">Continue</text>
+
+    <rect x="336" y="120" width="276" height="80" rx="8" class="dill-panel" />
+    <text x="354" y="146" class="dill-text-sub">◇ Instance 2 (Syncs from Main)</text>
+    <rect x="354" y="156" width="168" height="32" rx="6" class="dill-accent-fill" />
+    <text x="438" y="176" text-anchor="middle" class="dill-text-on-accent">Continue</text>
+  </svg>
+<% } else if (id === 'components-overrides') { %>
+  <svg class="docs-ill-svg" width="640" height="220" viewBox="0 0 640 220" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="220" rx="6" class="dill-rect-bg" />
+    <rect x="28" y="26" width="176" height="168" rx="8" class="dill-purple-soft" />
+    <text x="116" y="56" text-anchor="middle" class="dill-text-main">❖ Main</text>
+    <rect x="46" y="84" width="140" height="40" rx="6" class="dill-accent-fill" />
+    <text x="116" y="109" text-anchor="middle" class="dill-text-on-accent">Continue</text>
+    <text x="116" y="162" text-anchor="middle" class="dill-text-sub">Default master look</text>
+
+    <rect x="232" y="26" width="176" height="168" rx="8" class="dill-panel" />
+    <text x="320" y="56" text-anchor="middle" class="dill-text-main">◇ Text Override</text>
+    <rect x="250" y="84" width="140" height="40" rx="6" class="dill-accent-fill" />
+    <text x="320" y="109" text-anchor="middle" class="dill-text-on-accent">Save Changes</text>
+    <text x="320" y="162" text-anchor="middle" class="dill-text-accent">Reset all overrides</text>
+
+    <rect x="436" y="26" width="176" height="168" rx="8" class="dill-panel" />
+    <text x="524" y="56" text-anchor="middle" class="dill-text-main">◇ Fill Override</text>
+    <rect x="454" y="84" width="140" height="40" rx="6" class="dill-green-soft" />
+    <text x="524" y="109" text-anchor="middle" class="dill-text-main">Confirm</text>
+    <text x="524" y="162" text-anchor="middle" class="dill-text-accent">Reset all overrides</text>
+  </svg>
+<% } else if (id === 'components-detach') { %>
+  <svg class="docs-ill-svg" width="640" height="210" viewBox="0 0 640 210" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="210" rx="6" class="dill-rect-bg" />
+    <rect x="28" y="34" width="176" height="142" rx="8" class="dill-purple-soft" />
+    <text x="116" y="72" text-anchor="middle" class="dill-text-main">❖ Main Component</text>
+    <text x="116" y="104" text-anchor="middle" class="dill-text-sub">Source master</text>
+
+    <path d="M294 82 H214" class="dill-accent-stroke" />
+    <polygon points="216,77 206,82 216,87" class="dill-accent-fill" />
+    <text x="252" y="72" text-anchor="middle" class="dill-text-accent">Go to main</text>
+
+    <rect x="298" y="34" width="136" height="142" rx="8" class="dill-panel" />
+    <text x="366" y="72" text-anchor="middle" class="dill-text-main">◇ Instance</text>
+    <rect x="316" y="96" width="100" height="28" rx="5" class="dill-panel-2" />
+    <text x="366" y="114" text-anchor="middle" class="dill-text-mono">Ctrl+Alt+B</text>
+
+    <path d="M438 105 H480" class="dill-accent-stroke" />
+    <polygon points="478,100 488,105 478,110" class="dill-accent-fill" />
+
+    <rect x="492" y="34" width="120" height="142" rx="8" class="dill-panel" />
+    <text x="552" y="72" text-anchor="middle" class="dill-text-main">Detach</text>
+    <text x="552" y="104" text-anchor="middle" class="dill-text-sub">Regular editable</text>
+    <text x="552" y="124" text-anchor="middle" class="dill-text-sub">Frame layers</text>
+  </svg>
+<% } else if (id === 'proto-noodles') { %>
+  <svg class="docs-ill-svg" width="640" height="230" viewBox="0 0 640 230" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="230" rx="6" class="dill-rect-bg" />
+    <!-- Flow Badge + Start Screen -->
+    <rect x="52" y="16" width="94" height="22" rx="5" class="dill-accent-fill" />
+    <text x="99" y="31" text-anchor="middle" class="dill-text-on-accent">▶ Flow 1</text>
+    <rect x="52" y="42" width="174" height="168" rx="8" class="dill-panel" />
+    <text x="68" y="68" class="dill-text-main">Home Screen</text>
+    <rect x="70" y="118" width="138" height="38" rx="6" class="dill-accent-fill" />
+    <text x="139" y="141" text-anchor="middle" class="dill-text-on-accent">Get Started</text>
+    <!-- + Connector Handle 16px outside right edge -->
+    <circle cx="238" cy="137" r="9" class="dill-handle" />
+    <text x="238" y="141" text-anchor="middle" class="dill-text-accent">+</text>
+
+    <!-- Prototype Noodle Curve -->
+    <path d="M247 137 C310 137, 326 88, 396 88" class="dill-accent-stroke" />
+    <polygon points="394,83 404,88 394,93" class="dill-accent-fill" />
+
+    <!-- Destination Frame -->
+    <rect x="408" y="42" width="178" height="168" rx="8" class="dill-panel" />
+    <text x="424" y="68" class="dill-text-main">Checkout Frame</text>
+    <rect x="426" y="88" width="142" height="96" rx="6" class="dill-panel-2" />
+    <text x="497" y="140" text-anchor="middle" class="dill-text-sub">Destination target</text>
+  </svg>
+<% } else if (id === 'proto-transitions') { %>
+  <svg class="docs-ill-svg" width="640" height="220" viewBox="0 0 640 220" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="220" rx="6" class="dill-rect-bg" />
+    <rect x="28" y="22" width="286" height="176" rx="8" class="dill-panel" />
+    <text x="46" y="48" class="dill-text-main">Interaction &amp; Transition</text>
+    <text x="46" y="76" class="dill-text-sub">Trigger: On click</text>
+    <text x="46" y="98" class="dill-text-sub">Action: Navigate to / Overlay / Back</text>
+    <rect x="46" y="114" width="250" height="64" rx="6" class="dill-accent-soft" />
+    <text x="60" y="138" class="dill-text-accent">Instant · Dissolve · Push</text>
+    <text x="60" y="158" class="dill-text-accent">Move in/out · Slide in/out (300 ms)</text>
+
+    <rect x="334" y="22" width="278" height="176" rx="8" class="dill-panel" />
+    <text x="352" y="48" class="dill-text-main">Scroll Overflow</text>
+    <rect x="366" y="68" width="146" height="110" rx="6" class="dill-panel-2" />
+    <text x="439" y="118" text-anchor="middle" class="dill-text-main">Scrollable Frame</text>
+    <text x="439" y="138" text-anchor="middle" class="dill-text-mono">↕ Vertical / ↔ Both</text>
+    <rect x="524" y="76" width="6" height="64" rx="3" class="dill-accent-fill" />
+  </svg>
+<% } else if (id === 'proto-player') { %>
+  <svg class="docs-ill-svg" width="640" height="230" viewBox="0 0 640 230" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="230" rx="6" class="dill-rect-bg" />
+    <!-- Player Topbar -->
+    <rect x="20" y="16" width="600" height="34" rx="6" class="dill-panel" />
+    <text x="36" y="37" class="dill-text-main">Prototype Player</text>
+    <text x="236" y="37" class="dill-text-sub">Back (Backspace)  ·  Restart (R)</text>
+    <rect x="466" y="21" width="138" height="24" rx="5" class="dill-accent-soft" />
+    <text x="535" y="37" text-anchor="middle" class="dill-text-accent">Fit to screen ▾</text>
+
+    <!-- Flows Sidebar -->
+    <rect x="20" y="58" width="150" height="154" rx="6" class="dill-panel" />
+    <text x="34" y="80" class="dill-text-main">Flows</text>
+    <rect x="30" y="92" width="130" height="28" rx="5" class="dill-accent-soft" />
+    <text x="42" y="110" class="dill-text-accent">▶ Flow 1: Checkout</text>
+    <rect x="30" y="126" width="130" height="28" rx="5" class="dill-panel-2" />
+    <text x="42" y="144" class="dill-text-sub">▶ Flow 2: Account</text>
+
+    <!-- Player Stage -->
+    <rect x="178" y="58" width="442" height="154" rx="6" class="dill-panel-2" />
+    <rect x="320" y="70" width="158" height="130" rx="8" class="dill-panel" />
+    <rect x="344" y="146" width="110" height="32" rx="6" class="dill-accent-fill" />
+    <text x="399" y="166" text-anchor="middle" class="dill-text-on-accent">Interactive Tap</text>
+  </svg>
+<% } else if (id === 'export-panel') { %>
+  <svg class="docs-ill-svg" width="640" height="220" viewBox="0 0 640 220" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="220" rx="6" class="dill-rect-bg" />
+    <rect x="28" y="20" width="320" height="180" rx="8" class="dill-panel" />
+    <text x="46" y="46" class="dill-text-main">Export Frame Configurations</text>
+    <text x="322" y="46" class="dill-text-accent">+</text>
+    <rect x="46" y="60" width="284" height="34" rx="5" class="dill-panel-2" />
+    <text x="60" y="81" class="dill-text-main">1x   |   PNG   |   ··· Settings</text>
+    <rect x="46" y="102" width="284" height="34" rx="5" class="dill-accent-soft" />
+    <text x="60" y="123" class="dill-text-accent">2x   |   SVG / PDF   |   @2x</text>
+    <rect x="46" y="150" width="284" height="34" rx="6" class="dill-accent-fill" />
+    <text x="188" y="171" text-anchor="middle" class="dill-text-on-accent">Export Home Screen</text>
+
+    <!-- Preview & Formats -->
+    <rect x="368" y="20" width="244" height="180" rx="8" class="dill-panel" />
+    <text x="386" y="46" class="dill-text-main">Supported Outputs</text>
+    <rect x="386" y="64" width="98" height="48" rx="6" class="dill-panel-2" />
+    <text x="435" y="92" text-anchor="middle" class="dill-text-main">PNG &amp; JPG</text>
+    <rect x="496" y="64" width="98" height="48" rx="6" class="dill-panel-2" />
+    <text x="545" y="92" text-anchor="middle" class="dill-text-main">SVG &amp; PDF</text>
+    <text x="386" y="140" class="dill-text-sub">• Up to 4x scale or 8192 px</text>
+    <text x="386" y="162" class="dill-text-sub">• Transparent background toggle</text>
+    <text x="386" y="184" class="dill-text-sub">• Live output preview panel</text>
+  </svg>
+<% } else if (id === 'export-share-dialog') { %>
+  <svg class="docs-ill-svg" width="640" height="220" viewBox="0 0 640 220" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="220" rx="6" class="dill-rect-bg" />
+    <rect x="70" y="18" width="500" height="184" rx="10" class="dill-panel" />
+    <text x="92" y="46" class="dill-text-main">Share document</text>
+    <rect x="92" y="60" width="336" height="32" rx="5" class="dill-panel-2" />
+    <text x="104" y="80" class="dill-text-mono">Share URL (Frame + Prototype Player)</text>
+    <rect x="436" y="60" width="112" height="32" rx="5" class="dill-accent-fill" />
+    <text x="492" y="80" text-anchor="middle" class="dill-text-on-accent">Copy link</text>
+
+    <text x="92" y="118" class="dill-text-sub">General access</text>
+    <rect x="92" y="128" width="232" height="34" rx="6" class="dill-accent-soft" />
+    <text x="106" y="149" class="dill-text-accent">🌐 Anyone with the link ▾</text>
+    <rect x="336" y="128" width="212" height="34" rx="6" class="dill-panel-2" />
+    <text x="350" y="149" class="dill-text-main">Can view / Can edit ▾</text>
+    <text x="92" y="184" class="dill-text-sub">Can view works without an account · Can edit requires HF Studio sign-in</text>
+  </svg>
+<% } else if (id === 'dev-mode-switch') { %>
+  <svg class="docs-ill-svg" width="640" height="220" viewBox="0 0 640 220" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="220" rx="6" class="dill-rect-bg" />
+    <rect x="28" y="24" width="278" height="172" rx="8" class="dill-panel" />
+    <text x="48" y="54" class="dill-text-main">Bottom Toolbar Mode Toggle</text>
+    <rect x="64" y="84" width="204" height="44" rx="8" class="dill-panel-2" />
+    <text x="116" y="110" text-anchor="middle" class="dill-text-sub">Frame</text>
+    <rect x="166" y="90" width="96" height="32" rx="6" class="dill-green-soft" />
+    <text x="214" y="110" text-anchor="middle" class="dill-text-main">Dev ✓</text>
+    <text x="48" y="164" class="dill-text-sub">Editing tools lock safely in Dev mode</text>
+
+    <rect x="334" y="24" width="278" height="172" rx="8" class="dill-panel" />
+    <text x="354" y="54" class="dill-text-main">Viewport Preview Presets</text>
+    <text x="354" y="88" class="dill-text-accent">• Canvas (Actual)</text>
+    <text x="354" y="114" class="dill-text-sub">• Desktop · 1440 × 900</text>
+    <text x="354" y="140" class="dill-text-sub">• Tablet · 768 × 1024</text>
+    <text x="354" y="166" class="dill-text-sub">• Mobile · 375 × 812</text>
+  </svg>
+<% } else if (id === 'dev-redlines-code') { %>
+  <svg class="docs-ill-svg" width="640" height="220" viewBox="0 0 640 220" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="220" rx="6" class="dill-rect-bg" />
+    <!-- Redline Measurements -->
+    <rect x="24" y="22" width="286" height="176" rx="8" class="dill-panel" />
+    <text x="42" y="48" class="dill-text-main">Canvas Redline Measurements</text>
+    <rect x="52" y="74" width="84" height="84" rx="6" class="dill-accent-soft" />
+    <rect x="192" y="74" width="84" height="84" rx="6" class="dill-panel-2" />
+    <line x1="136" y1="116" x2="192" y2="116" stroke="#ef4444" stroke-width="1.8" />
+    <rect x="148" y="102" width="32" height="18" rx="4" fill="#ef4444" />
+    <text x="164" y="115" text-anchor="middle" class="dill-text-on-accent">56</text>
+
+    <!-- Code & Tokens Panel -->
+    <rect x="330" y="22" width="286" height="176" rx="8" class="dill-panel" />
+    <text x="348" y="48" class="dill-text-main">Code &amp; Tokens (CSS | HTML | EJS)</text>
+    <rect x="348" y="64" width="250" height="114" rx="6" class="dill-panel-2" />
+    <text x="360" y="88" class="dill-text-mono">.card-primary {</text>
+    <text x="372" y="108" class="dill-text-mono">width: 84px; height: 84px;</text>
+    <text x="372" y="128" class="dill-text-mono">background: var(--hf-accent);</text>
+    <text x="372" y="148" class="dill-text-mono">border-radius: 6px;</text>
+    <text x="360" y="168" class="dill-text-mono">}</text>
+  </svg>
+<% } else if (id === 'dev-handoff-zip') { %>
+  <svg class="docs-ill-svg" width="640" height="210" viewBox="0 0 640 210" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="210" rx="6" class="dill-rect-bg" />
+    <rect x="28" y="26" width="228" height="158" rx="8" class="dill-panel" />
+    <text x="46" y="54" class="dill-text-main">Handoff Scope</text>
+    <rect x="46" y="70" width="192" height="32" rx="5" class="dill-accent-soft" />
+    <text x="142" y="90" text-anchor="middle" class="dill-text-accent">Selection | Full Page</text>
+    <rect x="46" y="124" width="192" height="36" rx="6" class="dill-accent-fill" />
+    <text x="142" y="146" text-anchor="middle" class="dill-text-on-accent">Download Handoff ZIP</text>
+
+    <path d="M262 105h48" class="dill-accent-stroke" />
+    <polygon points="308,100 318,105 308,110" class="dill-accent-fill" />
+
+    <rect x="324" y="26" width="288" height="158" rx="8" class="dill-panel" />
+    <text x="344" y="54" class="dill-text-main">Included Archive Contents</text>
+    <text x="344" y="84" class="dill-text-mono">• index.html &amp; index.ejs</text>
+    <text x="344" y="108" class="dill-text-mono">• styles.css &amp; tokens.css</text>
+    <text x="344" y="132" class="dill-text-mono">• assets/ (linked images)</text>
+    <text x="344" y="156" class="dill-text-mono">• manifest.json &amp; REPORT.md</text>
+  </svg>
+<% } else if (id === 'shortcuts-cheatsheet') { %>
+  <svg class="docs-ill-svg" width="640" height="230" viewBox="0 0 640 230" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="230" rx="6" class="dill-rect-bg" />
+    <!-- Tools Keycaps -->
+    <rect x="24" y="20" width="288" height="190" rx="8" class="dill-panel" />
+    <text x="42" y="46" class="dill-text-main">Creation &amp; Tool Shortcuts</text>
+    <rect x="42" y="64" width="32" height="28" rx="5" class="dill-panel-2" /><text x="58" y="82" text-anchor="middle" class="dill-text-mono">V</text><text x="86" y="82" class="dill-text-sub">Move</text>
+    <rect x="174" y="64" width="32" height="28" rx="5" class="dill-panel-2" /><text x="190" y="82" text-anchor="middle" class="dill-text-mono">H</text><text x="218" y="82" class="dill-text-sub">Hand</text>
+    <rect x="42" y="104" width="32" height="28" rx="5" class="dill-panel-2" /><text x="58" y="122" text-anchor="middle" class="dill-text-mono">F</text><text x="86" y="122" class="dill-text-sub">Frame</text>
+    <rect x="174" y="104" width="32" height="28" rx="5" class="dill-panel-2" /><text x="190" y="122" text-anchor="middle" class="dill-text-mono">R</text><text x="218" y="122" class="dill-text-sub">Rectangle</text>
+    <rect x="42" y="144" width="32" height="28" rx="5" class="dill-panel-2" /><text x="58" y="162" text-anchor="middle" class="dill-text-mono">O</text><text x="86" y="162" class="dill-text-sub">Ellipse</text>
+    <rect x="174" y="144" width="32" height="28" rx="5" class="dill-panel-2" /><text x="190" y="162" text-anchor="middle" class="dill-text-mono">P</text><text x="218" y="162" class="dill-text-sub">Pen</text>
+    <text x="42" y="194" class="dill-text-mono">T Text · L Line · Shift+S Section</text>
+
+    <!-- Actions Keycaps -->
+    <rect x="330" y="20" width="286" height="190" rx="8" class="dill-panel" />
+    <text x="348" y="46" class="dill-text-main">Edit, View &amp; Components</text>
+    <rect x="348" y="64" width="90" height="28" rx="5" class="dill-accent-soft" /><text x="393" y="82" text-anchor="middle" class="dill-text-mono">Ctrl + Z</text><text x="450" y="82" class="dill-text-sub">Undo</text>
+    <rect x="348" y="104" width="90" height="28" rx="5" class="dill-accent-soft" /><text x="393" y="122" text-anchor="middle" class="dill-text-mono">Ctrl + D</text><text x="450" y="122" class="dill-text-sub">Duplicate</text>
+    <rect x="348" y="144" width="90" height="28" rx="5" class="dill-panel-2" /><text x="393" y="162" text-anchor="middle" class="dill-text-mono">Shift + 1</text><text x="450" y="162" class="dill-text-sub">Zoom to Fit</text>
+    <text x="348" y="194" class="dill-text-mono">Ctrl+\ Panels · Ctrl+Alt+K Main</text>
+  </svg>
+<% } else { %>
+  <svg class="docs-ill-svg" width="640" height="220" viewBox="0 0 640 220" role="img" aria-label="<%= alt %>">
+    <rect x="0" y="0" width="640" height="220" rx="6" class="dill-rect-bg" />
+    <rect x="24" y="24" width="286" height="80" rx="8" class="dill-panel" />
+    <text x="42" y="52" class="dill-text-main">Session only · Not saved</text>
+    <text x="42" y="76" class="dill-text-sub">Live Demo resets on reload → Sign in to save</text>
+
+    <rect x="330" y="24" width="286" height="80" rx="8" class="dill-panel" />
+    <text x="348" y="52" class="dill-text-main">View only / Dev Mode Lock</text>
+    <text x="348" y="76" class="dill-text-sub">Switch Dev → Frame or request edit access</text>
+
+    <rect x="24" y="118" width="286" height="80" rx="8" class="dill-panel" />
+    <text x="42" y="146" class="dill-text-main">Missing Font Lock 🔒</text>
+    <text x="42" y="170" class="dill-text-sub">Upload missing font or change family</text>
+
+    <rect x="330" y="118" width="286" height="80" rx="8" class="dill-panel" />
+    <text x="348" y="146" class="dill-text-main">Save Conflict Notice</text>
+    <text x="348" y="170" class="dill-text-sub">Reload page to sync newer document state</text>
+  </svg>
+<% } %>

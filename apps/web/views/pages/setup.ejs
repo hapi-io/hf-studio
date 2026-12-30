@@ -1,0 +1,157 @@
+<%- include('../layouts/head', { title, ogSiteName: 'HF Studio', brandImage: '/assets/hf-studio-logo.png' }) %>
+<%
+  const resolvedBtnStatus = typeof buttonStatus === 'string' && buttonStatus ? buttonStatus : null;
+  const resolvedBtnState = typeof buttonState === 'string' && buttonState ? buttonState : 'idle';
+%>
+
+<div class="login-shell" data-page="setup">
+  <%- include('../partials/auth-brand-link') %>
+
+  <main class="login-main" aria-labelledby="setup-heading">
+    <h1 id="setup-heading" class="login-heading">Create Super Administrator</h1>
+
+    <form class="login-form" method="POST" action="/setup" data-auth-form data-inline-feedback-form novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <span class="sr-only" data-auth-live aria-live="polite"><%= resolvedBtnStatus || '' %></span>
+
+      <div class="login-field">
+        <svg class="login-field-icon" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="10" cy="6.8" r="3.2" />
+          <path d="M3.8 16.5c.9-2.9 3.3-4.5 6.2-4.5s5.3 1.6 6.2 4.5" />
+        </svg>
+        <input
+          id="setup-username"
+          class="login-input"
+          type="text"
+          name="username"
+          value="<%= formValues.username %>"
+          placeholder="Username (lowercase, 3-32 chars)"
+          aria-label="Administrator Username"
+          autocomplete="username"
+          minlength="3"
+          maxlength="32"
+          pattern="[a-z0-9](?:[a-z0-9._-]{1,30}[a-z0-9])?"
+          spellcheck="false"
+          required
+          autofocus
+        />
+      </div>
+
+      <div class="login-field">
+        <svg class="login-field-icon" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2.5" y="4.5" width="15" height="11" rx="2" />
+          <path d="m3.5 5.5 6.5 5 6.5-5" />
+        </svg>
+        <input
+          id="setup-email"
+          class="login-input"
+          type="email"
+          name="email"
+          value="<%= formValues.email %>"
+          placeholder="Email address"
+          aria-label="Email"
+          autocomplete="email"
+          maxlength="254"
+          required
+        />
+      </div>
+
+      <div class="login-field">
+        <svg class="login-field-icon" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="14" height="12" rx="2" />
+          <path d="M7 9h6M7 12.5h4" />
+        </svg>
+        <input
+          id="setup-display-name"
+          class="login-input"
+          type="text"
+          name="displayName"
+          value="<%= formValues.displayName %>"
+          placeholder="Display name"
+          aria-label="Display Name"
+          autocomplete="name"
+          maxlength="80"
+        />
+      </div>
+
+      <div class="login-field">
+        <svg class="login-field-icon" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="9" width="12" height="8" rx="2" />
+          <path d="M7 9V6.5a3 3 0 0 1 6 0V9" />
+        </svg>
+        <input
+          id="setup-password"
+          class="login-input login-input--password"
+          type="password"
+          name="password"
+          placeholder="Password (min 8 characters)"
+          aria-label="Password"
+          autocomplete="new-password"
+          minlength="8"
+          maxlength="128"
+          required
+        />
+        <button
+          type="button"
+          class="login-password-toggle"
+          data-toggle-password="setup-password"
+          data-toggle-icon
+          aria-label="Show password"
+          aria-pressed="false"
+        >
+          <svg class="login-toggle-icon login-toggle-icon--show" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z" />
+            <circle cx="10" cy="10" r="2.4" />
+          </svg>
+          <svg class="login-toggle-icon login-toggle-icon--hide" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M3 3l14 14" />
+            <path d="M8.5 4.8A7.6 7.6 0 0 1 10 4.5c5 0 8 5.5 8 5.5a13.4 13.4 0 0 1-2.5 3.1" />
+            <path d="M12.2 14.9A7.4 7.4 0 0 1 10 15.5c-5 0-8-5.5-8-5.5a13.5 13.5 0 0 1 3-3.5" />
+          </svg>
+        </button>
+      </div>
+
+      <% if (requiresSecret) { %>
+        <div class="login-field">
+          <svg class="login-field-icon" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="7.5" cy="10" r="3" />
+            <path d="M10.5 10H17M14.5 10v2.5M17 10v2" />
+          </svg>
+          <input
+            id="setup-secret"
+            class="login-input"
+            type="password"
+            name="secret"
+            placeholder="Bootstrap setup secret"
+            aria-label="Bootstrap Setup Secret"
+            autocomplete="off"
+            required
+          />
+        </div>
+      <% } %>
+
+      <button
+        type="submit"
+        class="login-submit"
+        data-submit-btn
+        data-state="<%= resolvedBtnState %>"
+        data-idle-label="Create Account"
+        data-loading-label="Creating..."
+        data-error-label="Setup failed"
+        data-success-label="Success"
+        data-redirect-delay-ms="650"
+        data-reset-delay-ms="2800"
+        aria-busy="false"
+      ><%= resolvedBtnStatus || 'Create Account' %></button>
+
+      <div class="login-links">
+        <p class="login-register-prompt">
+          Already initialized? <a href="/login">Sign in</a>
+        </p>
+      </div>
+    </form>
+  </main>
+</div>
+
+<script type="module" src="/static/js/pages/auth.js"></script>
+<%- include('../layouts/foot') %>
