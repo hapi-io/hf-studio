@@ -130,7 +130,6 @@ export function createInitialState() {
     activeInspectorTab: 'design',
     activeBottomMode: 'design',
     workspaceCollapsed: false,
-    floatingRightPanelOpen: false,
     aspectRatioLocked: false,
     leftPanelWidth: 240,
     rightPanelWidth: 244,

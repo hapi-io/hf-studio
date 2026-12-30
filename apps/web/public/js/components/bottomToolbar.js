@@ -324,7 +324,7 @@ export function initBottomToolbar({ state, bus, toolsModule }) {
     const quickZoomWidth = quickZoomEl ? quickZoomEl.getBoundingClientRect().width : 0;
     const modeWidth = modeSwitch ? modeSwitch.getBoundingClientRect().width : 104;
 
-    let quickZoomStacked = vpWidth <= 560;
+    let quickZoomStacked = vpWidth <= 680 || (typeof window !== 'undefined' && window.innerWidth <= 1080);
     if (
       !quickZoomStacked
       && quickZoomEl

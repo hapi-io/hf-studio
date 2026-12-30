@@ -107,95 +107,20 @@
   z-index: var(--hf-fig-z-panels);
   min-width: 0;
   overflow: hidden;
-  transition: opacity var(--hf-fig-ease-panel), transform var(--hf-fig-ease-panel);
+  transition: opacity var(--hf-fig-ease-panel);
 }
 
-/* Narrow-viewport hidden docked right panel */
-.hf-fig-workspace.is-right-narrow-hidden .hf-fig-inspector:not(.is-floating-overlay),
-.hf-fig-workspace.is-right-narrow-hidden .panel-resizer-right:not(.is-floating-resizer) {
+/* Unified Workspace Collapse: hides left rail, left sidebar, resizers, and right inspector */
+.hf-fig-tool-rail.is-collapsed,
+.hf-fig-sidebar.is-collapsed,
+.hf-fig-inspector.is-collapsed,
+.hf-fig-workspace.is-workspace-collapsed .hf-fig-tool-rail,
+.hf-fig-workspace.is-workspace-collapsed .hf-fig-sidebar,
+.hf-fig-workspace.is-workspace-collapsed .hf-fig-inspector,
+.hf-fig-workspace.is-workspace-collapsed .panel-resizer,
+.hf-fig-workspace.is-right-narrow-hidden .hf-fig-inspector,
+.hf-fig-workspace.is-right-narrow-hidden .panel-resizer-right {
   display: none;
-}
-
-/* Desktop (>900px) collapse preserves exact flex slot geometry so editor and canvas never shift or resize.
-   Mode B floating overlay matches Full mode identically (same width, height, border, radius, background, shadow). */
-@media (min-width: 901px) {
-  .hf-fig-workspace.is-workspace-collapsed {
-    box-sizing: border-box;
-    padding-left: 1px;
-    padding-right: 1px;
-    background-color: var(--hf-fig-bg-canvas);
-  }
-
-  .hf-fig-workspace.is-workspace-collapsed .hf-fig-tool-rail,
-  .hf-fig-workspace.is-workspace-collapsed .hf-fig-sidebar,
-  .hf-fig-workspace.is-workspace-collapsed .hf-fig-inspector:not(.is-floating-overlay) {
-    display: flex;
-    visibility: hidden;
-    opacity: 0;
-    pointer-events: none;
-    transition: none;
-  }
-
-  .hf-fig-workspace.is-workspace-collapsed .panel-resizer-left,
-  .hf-fig-workspace.is-workspace-collapsed .panel-resizer-left[hidden],
-  .hf-fig-workspace.is-workspace-collapsed .panel-resizer-right:not(.is-floating-resizer),
-  .hf-fig-workspace.is-workspace-collapsed .panel-resizer-right[hidden]:not(.is-floating-resizer) {
-    visibility: hidden;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  /* Reserve exact right slot width (resizer + inspector) when floating overlay switches to position: absolute */
-  .hf-fig-workspace.is-workspace-collapsed.is-floating-right-open {
-    padding-right: var(--hf-fig-collapsed-right-slot, calc(var(--hf-fig-inspector-width) + 1px));
-  }
-
-  .hf-fig-workspace.is-workspace-collapsed.is-floating-right-open .hf-fig-inspector.is-floating-overlay {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: var(--hf-fig-inspector-width);
-    max-width: 100%;
-    display: flex;
-    flex-direction: column;
-    visibility: visible;
-    opacity: 1;
-    pointer-events: auto;
-    background-color: var(--hf-fig-bg-panel);
-    border: none;
-    border-left: var(--hf-fig-border-width) solid var(--hf-fig-border-subtle);
-    border-radius: 0;
-    box-shadow: none;
-    transition: none;
-    z-index: calc(var(--hf-fig-z-toolbar) + 1);
-  }
-
-  .hf-fig-workspace.is-workspace-collapsed.is-floating-right-open .panel-resizer-right.is-floating-resizer {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    right: calc(var(--hf-fig-inspector-width) - 2px);
-    margin: 0;
-    display: block;
-    visibility: visible;
-    opacity: 1;
-    pointer-events: auto;
-    z-index: calc(var(--hf-fig-z-toolbar) + 3);
-  }
-}
-
-/* Mobile fallback collapse rules (<=900px handled via absolute drawers below) */
-@media (max-width: 900px) {
-  .hf-fig-tool-rail.is-collapsed,
-  .hf-fig-sidebar.is-collapsed,
-  .hf-fig-inspector.is-collapsed,
-  .hf-fig-workspace.is-workspace-collapsed .hf-fig-tool-rail,
-  .hf-fig-workspace.is-workspace-collapsed .hf-fig-sidebar,
-  .hf-fig-workspace.is-workspace-collapsed .panel-resizer-left,
-  .hf-fig-workspace.is-workspace-collapsed .panel-resizer-right {
-    display: none;
-  }
 }
 
 /* Independent Panel Resizer Handles */
@@ -251,45 +176,6 @@
   display: none;
 }
 
-/* Contextual Layers entry: hidden in normal expanded desktop layout; visible only when left workspace is collapsed */
-.hf-fig-app.is-workspace-collapsed .topbar-layers-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  width: auto;
-  height: var(--hf-fig-control-sm);
-  padding: 0 9px;
-  border-radius: var(--hf-fig-radius-sm);
-  border: 1px solid var(--hf-fig-border-subtle);
-  background-color: var(--hf-fig-bg-input);
-  color: var(--hf-fig-text-default);
-  font-size: var(--hf-fig-text-xs);
-  font-weight: var(--hf-fig-weight-medium);
-  line-height: 1;
-  white-space: nowrap;
-  flex-shrink: 0;
-  cursor: pointer;
-}
-
-.hf-fig-app.is-workspace-collapsed .topbar-layers-trigger:hover {
-  background-color: var(--hf-fig-bg-hover);
-  color: var(--hf-fig-text-primary);
-}
-
-.hf-fig-app.is-workspace-collapsed .topbar-layers-trigger.is-active {
-  background-color: var(--hf-fig-bg-selected);
-  border-color: var(--hf-fig-accent);
-  color: var(--hf-fig-accent);
-}
-
-.hf-fig-app.is-workspace-collapsed .topbar-layers-trigger:focus-visible {
-  outline: none;
-  box-shadow: var(--hf-fig-focus-ring);
-}
-
-
-
 /* Responsive desktop, tablet & mobile breakpoints */
 @media (max-width: 1120px) {
   .file-status-pill {
@@ -319,18 +205,6 @@
     background-color: var(--hf-fig-bg-selected);
     border-color: var(--hf-fig-accent);
     color: var(--hf-fig-accent);
-  }
-
-  .topbar-layers-trigger,
-  .hf-fig-app.is-workspace-collapsed .topbar-layers-trigger {
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    gap: 0;
-  }
-
-  .topbar-layers-trigger-label {
-    display: none;
   }
 
   .panel-mobile-close-btn,
@@ -400,16 +274,14 @@
 
   .hf-fig-app:not(.is-dev-mode) .hf-fig-inspector {
     position: absolute;
-    top: var(--hf-fig-space-2);
-    right: var(--hf-fig-space-2);
-    bottom: var(--hf-fig-space-2);
+    top: 0;
+    right: 0;
+    bottom: 0;
     z-index: 950;
-    width: min(320px, calc(100vw - 16px));
-    max-width: calc(100vw - 16px);
+    width: min(320px, calc(100vw - 24px));
     display: flex;
-    border: 1px solid var(--hf-fig-border-default);
-    border-radius: var(--hf-fig-radius-lg);
-    transform: translateX(calc(100% + 16px));
+    border-left: 1px solid var(--hf-fig-border-default);
+    transform: translateX(108%);
     visibility: hidden;
     pointer-events: none;
     transition: transform 0.2s ease, visibility 0.2s ease;

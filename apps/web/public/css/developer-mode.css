@@ -486,7 +486,6 @@
 /* Adapt Dev Mode inspector cleanly down to 360px mobile viewports */
 @media (max-width: 740px) {
   .hf-fig-app.is-dev-mode .topbar-mobile-panel-btn[data-action="toggle-mobile-right-panel"],
-  .hf-fig-app.is-dev-mode .topbar-layers-trigger,
   .hf-fig-app.is-dev-mode .hf-fig-inspector .panel-mobile-close-btn {
     display: none;
   }
@@ -515,18 +514,11 @@
   }
 
   .hf-fig-app.is-dev-mode .hf-fig-inspector {
-    position: static;
-    top: auto;
-    right: auto;
-    bottom: auto;
     display: flex;
     width: 100%;
-    max-width: none;
     height: 52%;
-    border: none;
+    border-left: none;
     border-top: 1px solid var(--hf-fig-border-subtle);
-    border-radius: 0;
-    box-shadow: none;
   }
 
   .hf-fig-app.is-dev-mode .dev-preset-bar,
