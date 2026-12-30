@@ -1,0 +1,278 @@
+{
+  "phase": "before",
+  "pages": [
+    {
+      "label": "Files Grid Desktop",
+      "url": "/files/6e2d7685-ec22-4b53-a995-fb7c2674351c?layout=grid",
+      "shot": "before-files-grid-desktop.png",
+      "title": "All Projects — HF Studio",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+          "type": "image/png"
+        }
+      ],
+      "ogImage": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+      "ogSite": "HF Frame",
+      "brokenImgs": [],
+      "wtfLogoInfo": null,
+      "hfcLogoInfo": null,
+      "scrollOverflowX": false
+    },
+    {
+      "label": "Files List Desktop",
+      "url": "/files/6e2d7685-ec22-4b53-a995-fb7c2674351c?layout=list",
+      "shot": "before-files-list-desktop.png",
+      "title": "All Projects — HF Studio",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+          "type": "image/png"
+        }
+      ],
+      "ogImage": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+      "ogSite": "HF Frame",
+      "brokenImgs": [],
+      "wtfLogoInfo": null,
+      "hfcLogoInfo": null,
+      "scrollOverflowX": false
+    },
+    {
+      "label": "Files Frame Workspace",
+      "url": "/files/6e2d7685-ec22-4b53-a995-fb7c2674351c/frame/",
+      "shot": "before-files-frame-workspace.png",
+      "title": "HF Frame — HF Studio",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+          "type": "image/png"
+        }
+      ],
+      "ogImage": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+      "ogSite": "HF Frame",
+      "brokenImgs": [],
+      "wtfLogoInfo": null,
+      "hfcLogoInfo": null,
+      "scrollOverflowX": false
+    },
+    {
+      "label": "Files Settings",
+      "url": "/files/6e2d7685-ec22-4b53-a995-fb7c2674351c/settings",
+      "shot": "before-files-settings.png",
+      "title": "Account Settings — HF Studio",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+          "type": "image/png"
+        }
+      ],
+      "ogImage": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+      "ogSite": "HF Frame",
+      "brokenImgs": [],
+      "wtfLogoInfo": null,
+      "hfcLogoInfo": null,
+      "scrollOverflowX": false
+    },
+    {
+      "label": "Files Recent",
+      "url": "/files/6e2d7685-ec22-4b53-a995-fb7c2674351c/recent",
+      "shot": "before-files-recent.png",
+      "title": "Recent — HF Studio",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+          "type": "image/png"
+        }
+      ],
+      "ogImage": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+      "ogSite": "HF Frame",
+      "brokenImgs": [],
+      "wtfLogoInfo": null,
+      "hfcLogoInfo": null,
+      "scrollOverflowX": false
+    },
+    {
+      "label": "Files Trash",
+      "url": "/files/6e2d7685-ec22-4b53-a995-fb7c2674351c/trash",
+      "shot": "before-files-trash.png",
+      "title": "Trash — HF Frame",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+          "type": "image/png"
+        }
+      ],
+      "ogImage": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+      "ogSite": "HF Frame",
+      "brokenImgs": [],
+      "wtfLogoInfo": null,
+      "hfcLogoInfo": null,
+      "scrollOverflowX": false
+    },
+    {
+      "label": "Files Grid Mobile",
+      "url": "/files/6e2d7685-ec22-4b53-a995-fb7c2674351c?layout=grid",
+      "shot": "before-files-grid-mobile.png",
+      "title": "All Projects — HF Studio",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+          "type": "image/png"
+        }
+      ],
+      "ogImage": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+      "ogSite": "HF Frame",
+      "brokenImgs": [],
+      "wtfLogoInfo": null,
+      "hfcLogoInfo": null,
+      "scrollOverflowX": false
+    },
+    {
+      "label": "HF Frame Editor (Desktop)",
+      "url": "/files/6e2d7685-ec22-4b53-a995-fb7c2674351c/frame/c91d7dc6-2701-42dc-b459-26551932c448",
+      "shot": "before-editor-web-to-frame-desktop.png",
+      "title": "Landing Concept — HF Frame — Design Editor",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+          "type": "image/png"
+        }
+      ],
+      "ogImage": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+      "ogSite": "HF Frame",
+      "brokenImgs": [],
+      "wtfLogoInfo": null,
+      "hfcLogoInfo": null,
+      "scrollOverflowX": false
+    },
+    {
+      "label": "Demo Web to Frame (Desktop)",
+      "url": "/demo/frame",
+      "shot": "before-web-to-frame-card-desktop.png",
+      "title": "HF Frame Demo — HF Studio",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+          "type": "image/png"
+        }
+      ],
+      "ogImage": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+      "ogSite": "HF Frame",
+      "brokenImgs": [],
+      "wtfLogoInfo": null,
+      "hfcLogoInfo": null,
+      "scrollOverflowX": false
+    },
+    {
+      "label": "Demo Web to Frame (Mobile)",
+      "url": "/demo/frame",
+      "shot": "before-web-to-frame-card-mobile.png",
+      "title": "HF Frame Demo — HF Studio",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+          "type": "image/png"
+        }
+      ],
+      "ogImage": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+      "ogSite": "HF Frame",
+      "brokenImgs": [],
+      "wtfLogoInfo": null,
+      "hfcLogoInfo": null,
+      "scrollOverflowX": false
+    },
+    {
+      "label": "Docs Web to Frame (Dark)",
+      "url": "/docs/web-to-frame",
+      "shot": "before-docs-web-to-frame-dark.png",
+      "title": "Importing Websites with Web to Frame — HF Studio Documentation",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/hf-studio-logo.png",
+          "type": "image/png"
+        }
+      ],
+      "ogImage": "/assets/hf-studio-logo.png",
+      "ogSite": "HF Studio",
+      "brokenImgs": [],
+      "wtfLogoInfo": null,
+      "hfcLogoInfo": null,
+      "scrollOverflowX": false
+    },
+    {
+      "label": "Docs Web to Frame (Light)",
+      "url": "/docs/web-to-frame",
+      "shot": "before-docs-web-to-frame-light.png",
+      "title": "Importing Websites with Web to Frame — HF Studio Documentation",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/hf-studio-logo.png",
+          "type": "image/png"
+        }
+      ],
+      "ogImage": "/assets/hf-studio-logo.png",
+      "ogSite": "HF Studio",
+      "brokenImgs": [],
+      "wtfLogoInfo": null,
+      "hfcLogoInfo": null,
+      "scrollOverflowX": false
+    },
+    {
+      "label": "HF Capture Popup (Dark)",
+      "url": "file:///app/applet/extensions/hf-capture/popup/popup.html",
+      "shot": "before-hf-capture-popup-dark.png",
+      "title": "HF Capture",
+      "iconLinks": [],
+      "ogImage": null,
+      "ogSite": null,
+      "brokenImgs": [],
+      "wtfLogoInfo": null,
+      "hfcLogoInfo": null,
+      "scrollOverflowX": false
+    },
+    {
+      "label": "HF Capture Popup (Light)",
+      "url": "file:///app/applet/extensions/hf-capture/popup/popup.html",
+      "shot": "before-hf-capture-popup-light.png",
+      "title": "HF Capture",
+      "iconLinks": [],
+      "ogImage": null,
+      "ogSite": null,
+      "brokenImgs": [],
+      "wtfLogoInfo": null,
+      "hfcLogoInfo": null,
+      "scrollOverflowX": false
+    }
+  ],
+  "consoleErrors": [
+    {
+      "url": "file:///app/applet/extensions/hf-capture/popup/popup.html",
+      "text": "Access to script at 'file:///app/applet/extensions/hf-capture/popup/popup.js' from origin 'null' has been blocked by CORS policy: Cross origin requests are only supported for protocol schemes: chrome, chrome-untrusted, data, http, https."
+    },
+    {
+      "url": "file:///app/applet/extensions/hf-capture/popup/popup.html",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "url": "file:///app/applet/extensions/hf-capture/popup/popup.html",
+      "text": "Access to script at 'file:///app/applet/extensions/hf-capture/popup/popup.js' from origin 'null' has been blocked by CORS policy: Cross origin requests are only supported for protocol schemes: chrome, chrome-untrusted, data, http, https."
+    },
+    {
+      "url": "file:///app/applet/extensions/hf-capture/popup/popup.html",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    }
+  ],
+  "failedRequests": []
+}

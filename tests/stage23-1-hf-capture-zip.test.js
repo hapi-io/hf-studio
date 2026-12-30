@@ -16,6 +16,10 @@ const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 const EXT_DIR = path.join(ROOT_DIR, 'extensions', 'hf-capture');
 const EXPECTED_FILES = [
   'hf-capture/manifest.json',
+  'hf-capture/assets/icon-128.png',
+  'hf-capture/assets/icon-16.png',
+  'hf-capture/assets/icon-32.png',
+  'hf-capture/assets/icon-48.png',
   'hf-capture/background/service-worker.js',
   'hf-capture/content/captureExtractor.js',
   'hf-capture/lib/packageBuilder.js',

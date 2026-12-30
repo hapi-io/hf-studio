@@ -1,6 +1,8 @@
 # HF Capture (Manifest V3 Browser Extension)
 
-**HF Capture** (`v1.0.0`) captures the active desktop Chrome or Chromium tab into a versioned **HF Studio Capture Package** (`.hf-capture.json`, schema `hf-frame-capture-package` `1.0.0`) for deterministic, zero-AI reconstruction inside **HF Frame**.
+![HF Studio logo](./assets/icon-48.png)
+
+**HF Capture** (`v1.0.0`) captures the active desktop Chrome or Chromium tab into a versioned **HF Studio Capture Package** (`.hf-capture.json`, schema `hf-frame-capture-package` `1.0.0`) for deterministic, zero-AI reconstruction inside **HF Frame**. Its visual logo uses the official **HF Studio** emblem (`assets/icon-16.png`, `icon-32.png`, `icon-48.png`, `icon-128.png`).
 
 Using browser-side capture removes the requirement for server-side headless Chromium inside HF Studio.
 

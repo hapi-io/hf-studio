@@ -8,12 +8,16 @@
     : (typeof cssScope === 'string' && ['editor', 'share', 'player', 'site', 'docs'].includes(cssScope)
         ? cssScope
         : 'site');
+  const isProductWorkspaceScope = ['editor', 'share', 'player'].includes(resolvedCssScope);
   const resolvedSiteName = typeof ogSiteName === 'string' && ogSiteName.trim()
     ? ogSiteName.trim()
-    : (isLandingPage ? 'HF Studio' : 'HF Frame');
+    : (isProductWorkspaceScope ? 'HF Frame' : 'HF Studio');
   const resolvedBrandImage = typeof brandImage === 'string' && brandImage.trim()
     ? brandImage.trim()
-    : (isLandingPage ? '/assets/hf-studio-logo.png' : '/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png');
+    : (isProductWorkspaceScope ? '/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png' : '/assets/hf-studio-logo.png');
+  const resolvedFaviconUrl = typeof faviconUrl === 'string' && faviconUrl.trim()
+    ? faviconUrl.trim()
+    : resolvedBrandImage;
 %>
 <!doctype html>
 <html lang="en">
@@ -32,7 +36,9 @@
     <meta name="twitter:title" content="<%= title %>" />
     <meta name="twitter:description" content="<%= resolvedDescription %>" />
     <meta name="twitter:image" content="<%= resolvedBrandImage %>" />
-    <link rel="icon" type="image/png" href="<%= resolvedBrandImage %>" />
+    <link rel="icon" type="image/png" href="<%= resolvedFaviconUrl %>" />
+    <link rel="shortcut icon" type="image/png" href="<%= resolvedFaviconUrl %>" />
+    <link rel="apple-touch-icon" href="<%= resolvedFaviconUrl %>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />

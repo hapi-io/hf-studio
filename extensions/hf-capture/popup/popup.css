@@ -1,17 +1,48 @@
 :root {
-  color-scheme: dark;
+  color-scheme: dark light;
   --bg: #141519;
+  --header-bg: #181a20;
   --surface: #1d1f25;
   --border: #2e323c;
   --text: #f3f4f6;
   --muted: #9ca3af;
   --accent: #3b82f6;
   --accent-hover: #2563eb;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --accent-soft-text: #dbeafe;
+  --btn-sec-bg: #272a33;
+  --btn-sec-hover: #313540;
+  --link: #93c5fd;
   --warn-bg: #2f2514;
   --warn-border: #8a6423;
   --warn-text: #fde68a;
   --err: #fca5a5;
   --ok: #86efac;
+  --ok-border: rgba(134, 239, 172, 0.35);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f4f5f7;
+    --header-bg: #ffffff;
+    --surface: #ffffff;
+    --border: #d8dce3;
+    --text: #111827;
+    --muted: #4b5563;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: rgba(37, 99, 235, 0.1);
+    --accent-soft-text: #1e3a8a;
+    --btn-sec-bg: #f3f4f6;
+    --btn-sec-hover: #e5e7eb;
+    --link: #2563eb;
+    --warn-bg: #fef3c7;
+    --warn-border: #d97706;
+    --warn-text: #78350f;
+    --err: #b91c1c;
+    --ok: #15803d;
+    --ok-border: rgba(21, 128, 61, 0.35);
+  }
 }
 
 * {
@@ -34,7 +65,7 @@ body {
   justify-content: space-between;
   padding: 12px 14px;
   border-bottom: 1px solid var(--border);
-  background: #181a20;
+  background: var(--header-bg);
 }
 
 .hfc-brand {
@@ -44,11 +75,12 @@ body {
   font-size: 13px;
 }
 
-.hfc-brand-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #60a5fa, #a78bfa);
+.hfc-brand-logo {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
 }
 
 .hfc-version {
@@ -143,13 +175,13 @@ body {
 }
 
 .hfc-btn-secondary {
-  background: #272a33;
+  background: var(--btn-sec-bg);
   border-color: var(--border);
   color: var(--text);
 }
 
 .hfc-btn-secondary:hover:not(:disabled) {
-  background: #313540;
+  background: var(--btn-sec-hover);
 }
 
 .hfc-actions {
@@ -180,7 +212,7 @@ body {
 .hfc-badge {
   font-size: 10px;
   color: var(--ok);
-  border: 1px solid rgba(134, 239, 172, 0.35);
+  border: 1px solid var(--ok-border);
   border-radius: 999px;
   padding: 1px 7px;
 }
@@ -209,9 +241,9 @@ body {
 }
 
 .hfc-mode-btn.is-active {
-  background: rgba(59, 130, 246, 0.16);
+  background: var(--accent-soft);
   border-color: var(--accent);
-  color: #dbeafe;
+  color: var(--accent-soft-text);
 }
 
 .hfc-hint {
@@ -240,14 +272,14 @@ body {
 
 .hfc-slot.is-ready {
   color: var(--ok);
-  border-color: rgba(134, 239, 172, 0.35);
+  border-color: var(--ok-border);
 }
 
 .hfc-link-btn {
   margin-left: auto;
   background: transparent;
   border: none;
-  color: #93c5fd;
+  color: var(--link);
   font-size: 10px;
   cursor: pointer;
   padding: 2px 4px;
