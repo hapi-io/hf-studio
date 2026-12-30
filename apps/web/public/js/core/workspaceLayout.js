@@ -104,9 +104,9 @@ export function computeEffectivePanelWidths({
   if (collapsed) {
     return {
       leftWidth: 0,
-      rightWidth: 0,
+      rightWidth: safeRight,
       maxLeft: PANEL_LIMITS.left.max,
-      maxRight: PANEL_LIMITS.right.max,
+      maxRight: Math.round(Math.max(PANEL_LIMITS.right.min, Math.min(PANEL_LIMITS.right.max, (Number.isFinite(viewportWidth) && viewportWidth > 0 ? viewportWidth : 1280) - 24))),
       minLeft: PANEL_LIMITS.left.min,
       minRight: PANEL_LIMITS.right.min,
       hideRightOnNarrow: false,
@@ -115,67 +115,26 @@ export function computeEffectivePanelWidths({
 
   const safeViewport = Number.isFinite(viewportWidth) && viewportWidth > 0 ? viewportWidth : 1280;
   const safeRail = Number.isFinite(railWidth) && railWidth >= 0 ? railWidth : PANEL_LIMITS.desktopRailWidth;
-  const hideRightOnNarrow = safeViewport <= PANEL_LIMITS.smallViewportBreakpoint;
-
-  if (hideRightOnNarrow) {
-    const maxLeftNarrow = Math.max(
-      140,
-      Math.min(PANEL_LIMITS.left.max, safeViewport - safeRail - 220),
-    );
-    const minLeftNarrow = Math.min(PANEL_LIMITS.left.min, maxLeftNarrow);
-    return {
-      leftWidth: Math.round(Math.max(minLeftNarrow, Math.min(maxLeftNarrow, safeLeft))),
-      rightWidth: 0,
-      maxLeft: Math.round(maxLeftNarrow),
-      maxRight: PANEL_LIMITS.right.max,
-      minLeft: Math.round(minLeftNarrow),
-      minRight: PANEL_LIMITS.right.min,
-      hideRightOnNarrow: true,
-    };
-  }
-
-  const availableForPanels = Math.max(
-    PANEL_LIMITS.left.min + PANEL_LIMITS.right.min,
-    safeViewport - safeRail - PANEL_LIMITS.minCanvasWidth,
-  );
-
-  let effectiveLeft = safeLeft;
-  let effectiveRight = safeRight;
-
-  if (effectiveLeft + effectiveRight > availableForPanels) {
-    const overflow = effectiveLeft + effectiveRight - availableForPanels;
-    const total = effectiveLeft + effectiveRight || 1;
-    const leftReduction = Math.round(overflow * (effectiveLeft / total));
-    const rightReduction = overflow - leftReduction;
-
-    effectiveLeft = Math.max(PANEL_LIMITS.left.min, effectiveLeft - leftReduction);
-    effectiveRight = Math.max(PANEL_LIMITS.right.min, effectiveRight - rightReduction);
-
-    if (effectiveLeft + effectiveRight > availableForPanels) {
-      const rem = effectiveLeft + effectiveRight - availableForPanels;
-      if (effectiveLeft - PANEL_LIMITS.left.min >= rem) {
-        effectiveLeft -= rem;
-      } else {
-        effectiveRight = Math.max(160, effectiveRight - rem);
-      }
-    }
-  }
-
+  // Floating right inspector overlays the canvas without consuming flex layout space.
   const maxLeft = Math.max(
-    PANEL_LIMITS.left.min,
-    Math.min(PANEL_LIMITS.left.max, safeViewport - safeRail - effectiveRight - PANEL_LIMITS.minCanvasWidth),
+    140,
+    Math.min(PANEL_LIMITS.left.max, safeViewport - safeRail - Math.min(PANEL_LIMITS.minCanvasWidth, Math.max(220, safeViewport - safeRail - 140))),
   );
+  const minLeft = Math.min(PANEL_LIMITS.left.min, maxLeft);
+  const effectiveLeft = Math.max(minLeft, Math.min(maxLeft, safeLeft));
+
   const maxRight = Math.max(
     PANEL_LIMITS.right.min,
-    Math.min(PANEL_LIMITS.right.max, safeViewport - safeRail - effectiveLeft - PANEL_LIMITS.minCanvasWidth),
+    Math.min(PANEL_LIMITS.right.max, safeViewport - 24),
   );
+  const effectiveRight = Math.max(PANEL_LIMITS.right.min, Math.min(maxRight, safeRight));
 
   return {
     leftWidth: Math.round(effectiveLeft),
     rightWidth: Math.round(effectiveRight),
     maxLeft: Math.round(maxLeft),
     maxRight: Math.round(maxRight),
-    minLeft: PANEL_LIMITS.left.min,
+    minLeft: Math.round(minLeft),
     minRight: PANEL_LIMITS.right.min,
     hideRightOnNarrow: false,
   };
@@ -204,9 +163,13 @@ export function initWorkspacePanels({
   const rightResizer = document.querySelector('[data-panel-resizer="right"]');
   const toggleButton = document.querySelector('[data-action="toggle-workspace"]');
   const mobileLeftBtn = document.querySelector('[data-action="toggle-mobile-left-panel"]');
-  const mobileRightBtn = document.querySelector('[data-action="toggle-mobile-right-panel"]');
+  const rightPanelToggleBtns = Array.from(
+    document.querySelectorAll('[data-action="toggle-mobile-right-panel"], [data-right-panel-toggle]') || [],
+  ).filter((el, idx, arr) => arr.indexOf(el) === idx);
   const mobileLeftCloseBtns = Array.from(document.querySelectorAll('[data-action="close-mobile-left-panel"]') || []);
-  const mobileRightCloseBtns = Array.from(document.querySelectorAll('[data-action="close-mobile-right-panel"]') || []);
+  const rightPanelCloseBtns = Array.from(
+    document.querySelectorAll('[data-action="close-mobile-right-panel"], [data-right-panel-close]') || [],
+  ).filter((el, idx, arr) => arr.indexOf(el) === idx);
   const mobileScrim = document.querySelector('[data-workspace-mobile-scrim]');
   const appRootEl = document.querySelector('.hf-fig-app');
 
@@ -219,38 +182,92 @@ export function initWorkspacePanels({
   }
 
   let activeDrag = null;
-  let mobileDrawer = null;
+  let mobileLeftOpen = false;
   let lastViewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1280;
+  let wasMobileViewport = lastViewportWidth <= PANEL_LIMITS.mobileDrawerBreakpoint;
+
+  if (typeof state.rightPanelOpen !== 'boolean') {
+    state.rightPanelOpen = !wasMobileViewport;
+  } else if (wasMobileViewport && state.rightPanelOpen === true) {
+    // On initial narrow mobile load, start with the canvas unobstructed.
+    state.rightPanelOpen = false;
+  }
+  let lastDesktopRightOpen = wasMobileViewport ? true : Boolean(state.rightPanelOpen);
 
   function isMobileDrawerViewport() {
     const w = typeof window !== 'undefined' ? window.innerWidth : lastViewportWidth;
     return w <= PANEL_LIMITS.mobileDrawerBreakpoint;
   }
 
+  function isDevStackedViewport() {
+    const w = typeof window !== 'undefined' ? window.innerWidth : lastViewportWidth;
+    return Boolean(appRootEl?.classList?.contains('is-dev-mode') && w <= PANEL_LIMITS.smallViewportBreakpoint);
+  }
+
+  function syncRightPanelState({ notify = true } = {}) {
+    const inMobile = isMobileDrawerViewport();
+    const inDevStacked = isDevStackedViewport();
+    const rightOpen = inDevStacked ? true : Boolean(state.rightPanelOpen);
+
+    workspaceEl?.classList?.toggle('is-right-panel-closed', !rightOpen);
+    inspectorEl?.classList?.toggle('is-panel-hidden', !rightOpen);
+    // Keep legacy is-collapsed off the floating panel unless explicitly closed via right panel state.
+    inspectorEl?.classList?.remove?.('is-collapsed');
+    workspaceEl?.classList?.toggle('is-mobile-right-open', inMobile && !inDevStacked && rightOpen);
+
+    if (rightResizer) {
+      rightResizer.hidden = !rightOpen || inMobile;
+    }
+
+    const toggleLabel = rightOpen ? 'Hide Layer properties panel' : 'Show Layer properties panel';
+    for (const btn of rightPanelToggleBtns) {
+      btn.setAttribute('aria-expanded', String(rightOpen));
+      btn.setAttribute('aria-label', toggleLabel);
+      btn.classList?.toggle('is-active', rightOpen);
+    }
+
+    const scrimVisible = inMobile && !inDevStacked && (mobileLeftOpen || rightOpen);
+    if (mobileScrim) {
+      mobileScrim.hidden = !scrimVisible;
+    }
+
+    if (notify) {
+      notifyLayoutChange();
+    }
+  }
+
   function syncMobileDrawer({ notify = true } = {}) {
     const inMobile = isMobileDrawerViewport();
-    const inDevStacked = Boolean(
-      appRootEl?.classList?.contains('is-dev-mode')
-      && (typeof window !== 'undefined' ? window.innerWidth : lastViewportWidth) <= PANEL_LIMITS.smallViewportBreakpoint,
-    );
+    const inDevStacked = isDevStackedViewport();
+    const viewportChangedMode = inMobile !== wasMobileViewport;
+
+    if (viewportChangedMode) {
+      wasMobileViewport = inMobile;
+      if (inMobile) {
+        // Switching from desktop to mobile: remember desktop preference and avoid auto-covering mobile canvas.
+        lastDesktopRightOpen = Boolean(state.rightPanelOpen);
+        state.rightPanelOpen = false;
+      } else {
+        // Switching back to desktop: restore user's desktop right panel state.
+        mobileLeftOpen = false;
+        state.rightPanelOpen = Boolean(lastDesktopRightOpen);
+      }
+    }
+
     if (!inMobile) {
-      mobileDrawer = null;
-    } else if (mobileDrawer === 'right' && inDevStacked) {
-      mobileDrawer = null;
+      mobileLeftOpen = false;
     }
 
-    const leftOpen = inMobile && mobileDrawer === 'left';
-    const rightOpen = inMobile && mobileDrawer === 'right';
-    workspaceEl?.classList?.toggle('is-mobile-left-open', leftOpen);
-    workspaceEl?.classList?.toggle('is-mobile-right-open', rightOpen);
+    workspaceEl?.classList?.toggle('is-mobile-left-open', inMobile && mobileLeftOpen);
+    mobileLeftBtn?.setAttribute?.('aria-expanded', String(inMobile && mobileLeftOpen));
+    mobileLeftBtn?.classList?.toggle('is-active', inMobile && mobileLeftOpen);
+
+    const scrimVisible = inMobile && !inDevStacked && (mobileLeftOpen || Boolean(state.rightPanelOpen));
     if (mobileScrim) {
-      mobileScrim.hidden = !(leftOpen || rightOpen);
+      mobileScrim.hidden = !scrimVisible;
     }
-    mobileLeftBtn?.setAttribute?.('aria-expanded', String(leftOpen));
-    mobileRightBtn?.setAttribute?.('aria-expanded', String(rightOpen));
-    mobileLeftBtn?.classList?.toggle('is-active', leftOpen);
-    mobileRightBtn?.classList?.toggle('is-active', rightOpen);
 
+    syncRightPanelState({ notify: false });
     if (notify) {
       notifyLayoutChange();
     }
@@ -258,18 +275,63 @@ export function initWorkspacePanels({
 
   function setMobileDrawer(nextDrawer) {
     if (!isMobileDrawerViewport()) {
-      mobileDrawer = null;
+      mobileLeftOpen = false;
       syncMobileDrawer({ notify: false });
       return;
     }
-    const normalized = nextDrawer === 'left' || nextDrawer === 'right' ? nextDrawer : null;
-    if (mobileDrawer === normalized) return;
-    mobileDrawer = normalized;
+    if (nextDrawer === 'left') {
+      mobileLeftOpen = true;
+      state.rightPanelOpen = false;
+    } else if (nextDrawer === 'right') {
+      mobileLeftOpen = false;
+      state.rightPanelOpen = true;
+    } else {
+      mobileLeftOpen = false;
+      state.rightPanelOpen = false;
+    }
     syncMobileDrawer({ notify: true });
   }
 
+  function setRightPanelOpen(nextOpen, { focusToggle = false } = {}) {
+    const inDevStacked = isDevStackedViewport();
+    if (inDevStacked) {
+      syncRightPanelState({ notify: false });
+      return;
+    }
+    const target = Boolean(nextOpen);
+    if (target === false && activeDrag?.side === 'right') {
+      finishDrag(null, true);
+    }
+    if (state.rightPanelOpen === target && !focusToggle) return;
+    state.rightPanelOpen = target;
+    if (!isMobileDrawerViewport()) {
+      lastDesktopRightOpen = target;
+    } else if (target) {
+      // On narrow mobile screens, keep left drawer closed when opening floating right panel.
+      mobileLeftOpen = false;
+      workspaceEl?.classList?.remove('is-mobile-left-open');
+      mobileLeftBtn?.setAttribute?.('aria-expanded', 'false');
+      mobileLeftBtn?.classList?.remove('is-active');
+    }
+
+    syncRightPanelState({ notify: true });
+    bus?.emit('right-panel:visibility-changed', { open: target });
+
+    if (!target && focusToggle) {
+      rightPanelToggleBtns[0]?.focus?.();
+    }
+  }
+
+  function toggleRightPanel() {
+    setRightPanelOpen(!state.rightPanelOpen);
+  }
+
   function toggleMobileDrawer(side) {
-    setMobileDrawer(mobileDrawer === side ? null : side);
+    if (side === 'right') {
+      toggleRightPanel();
+      return;
+    }
+    setMobileDrawer(mobileLeftOpen ? null : 'left');
   }
 
   function getRailWidth() {
@@ -286,6 +348,7 @@ export function initWorkspacePanels({
     }
     bus?.emit('workspace:layout-changed', {
       collapsed: state.workspaceCollapsed,
+      rightPanelOpen: state.rightPanelOpen,
       leftWidth: state.leftPanelWidth,
       rightWidth: state.rightPanelWidth,
     });
@@ -304,11 +367,9 @@ export function initWorkspacePanels({
     if (workspaceEl && workspaceEl.style && typeof workspaceEl.style.setProperty === 'function') {
       if (!state.workspaceCollapsed) {
         workspaceEl.style.setProperty('--hf-fig-sidebar-width', `${effective.leftWidth}px`);
-        if (!effective.hideRightOnNarrow) {
-          workspaceEl.style.setProperty('--hf-fig-inspector-width', `${effective.rightWidth}px`);
-        }
       }
-      workspaceEl.classList.toggle('is-right-narrow-hidden', !state.workspaceCollapsed && effective.hideRightOnNarrow);
+      workspaceEl.style.setProperty('--hf-fig-inspector-width', `${effective.rightWidth}px`);
+      workspaceEl.classList.remove('is-right-narrow-hidden');
     }
 
     if (leftResizer) {
@@ -320,7 +381,7 @@ export function initWorkspacePanels({
     if (rightResizer) {
       rightResizer.setAttribute('aria-valuemin', String(effective.minRight));
       rightResizer.setAttribute('aria-valuemax', String(effective.maxRight));
-      rightResizer.setAttribute('aria-valuenow', String(state.workspaceCollapsed ? state.rightPanelWidth : effective.rightWidth));
+      rightResizer.setAttribute('aria-valuenow', String(effective.rightWidth));
     }
 
     return effective;
@@ -332,10 +393,10 @@ export function initWorkspacePanels({
     workspaceEl?.classList.toggle('is-workspace-collapsed', collapsed);
     railEl?.classList.toggle('is-collapsed', collapsed);
     sidebarEl?.classList.toggle('is-collapsed', collapsed);
-    inspectorEl?.classList.toggle('is-collapsed', collapsed);
+    // Keep right inspector strictly independent of left workspace collapse.
+    inspectorEl?.classList?.remove?.('is-collapsed');
 
     if (leftResizer) leftResizer.hidden = collapsed;
-    if (rightResizer) rightResizer.hidden = collapsed;
 
     const label = collapsed ? 'Expand workspace' : 'Collapse workspace';
     const iconHref = collapsed ? '#ico-sidebar-expand' : '#ico-sidebar';
@@ -352,6 +413,7 @@ export function initWorkspacePanels({
     }
 
     applyWidths();
+    syncRightPanelState({ notify: false });
     if (notify) {
       notifyLayoutChange();
     }
@@ -360,7 +422,7 @@ export function initWorkspacePanels({
   function setCollapsed(nextCollapsed) {
     const target = Boolean(nextCollapsed);
     if (state.workspaceCollapsed === target) return;
-    if (activeDrag) finishDrag(null, true);
+    if (activeDrag?.side === 'left') finishDrag(null, true);
     state.workspaceCollapsed = target;
     syncCollapseState({ notify: true });
   }
@@ -455,7 +517,9 @@ export function initWorkspacePanels({
   }
 
   function startDrag(side, handle, event) {
-    if (event.button !== 0 || state.workspaceCollapsed) return;
+    if (event.button !== 0) return;
+    if (side === 'left' && state.workspaceCollapsed) return;
+    if (side === 'right' && !state.rightPanelOpen) return;
     event.preventDefault();
     event.stopPropagation();
 
@@ -502,16 +566,59 @@ export function initWorkspacePanels({
   };
 
   const onMobileLeftToggle = () => toggleMobileDrawer('left');
-  const onMobileRightToggle = () => toggleMobileDrawer('right');
-  const onMobileClose = () => setMobileDrawer(null);
-  const onMobileKeyDown = (event) => {
-    if (event.key === 'Escape' && mobileDrawer) {
-      setMobileDrawer(null);
+  const onRightPanelToggle = () => toggleRightPanel();
+  const onMobileLeftClose = () => {
+    mobileLeftOpen = false;
+    syncMobileDrawer({ notify: true });
+  };
+  const onRightPanelClose = () => setRightPanelOpen(false, { focusToggle: true });
+  const onScrimClick = () => {
+    if (mobileLeftOpen) {
+      mobileLeftOpen = false;
+    }
+    if (isMobileDrawerViewport() && state.rightPanelOpen) {
+      state.rightPanelOpen = false;
+    }
+    syncMobileDrawer({ notify: true });
+  };
+
+  const onInspectorWheel = (event) => {
+    event.stopPropagation();
+  };
+
+  const onKeyDown = (event) => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    if (state.openMenu) return;
+    if (state.textEditor?.isEditing?.()) return;
+    if (state.prototypePreviewOpen || state.shareDialogOpen) return;
+
+    const modalEl = document.querySelector?.('.hf-modal-backdrop:not([hidden]), [data-component="modal"]:not([hidden])');
+    if (modalEl) return;
+
+    if (mobileLeftOpen) {
+      event.preventDefault();
+      mobileLeftOpen = false;
+      syncMobileDrawer({ notify: true });
+      return;
+    }
+
+    if (state.rightPanelOpen && !isDevStackedViewport()) {
+      const focusInsideInspector = Boolean(
+        inspectorEl
+        && typeof inspectorEl.contains === 'function'
+        && document.activeElement
+        && inspectorEl.contains(document.activeElement),
+      );
+      if (isMobileDrawerViewport() || focusInsideInspector) {
+        event.preventDefault();
+        setRightPanelOpen(false, { focusToggle: true });
+      }
     }
   };
 
   const onResizerKeyDown = (side) => (event) => {
-    if (state.workspaceCollapsed) return;
+    if (side === 'left' && state.workspaceCollapsed) return;
+    if (side === 'right' && !state.rightPanelOpen) return;
     const step = event.shiftKey ? 48 : 16;
     const current = side === 'left' ? state.leftPanelWidth : state.rightPanelWidth;
     const limits = PANEL_LIMITS[side];
@@ -545,17 +652,20 @@ export function initWorkspacePanels({
   rightResizer?.addEventListener('dblclick', onRightDblClick);
   rightResizer?.addEventListener('keydown', onRightKey);
 
+  inspectorEl?.addEventListener?.('wheel', onInspectorWheel);
   toggleButton?.addEventListener('click', onToggleClick);
   mobileLeftBtn?.addEventListener('click', onMobileLeftToggle);
-  mobileRightBtn?.addEventListener('click', onMobileRightToggle);
-  mobileScrim?.addEventListener('click', onMobileClose);
+  for (const btn of rightPanelToggleBtns) {
+    btn.addEventListener('click', onRightPanelToggle);
+  }
+  mobileScrim?.addEventListener('click', onScrimClick);
   for (const btn of mobileLeftCloseBtns) {
-    btn.addEventListener('click', onMobileClose);
+    btn.addEventListener('click', onMobileLeftClose);
   }
-  for (const btn of mobileRightCloseBtns) {
-    btn.addEventListener('click', onMobileClose);
+  for (const btn of rightPanelCloseBtns) {
+    btn.addEventListener('click', onRightPanelClose);
   }
-  document?.addEventListener?.('keydown', onMobileKeyDown);
+  document?.addEventListener?.('keydown', onKeyDown);
 
   window.addEventListener('pointermove', onPointerMove);
   window.addEventListener('pointerup', onPointerUp);
@@ -574,6 +684,8 @@ export function initWorkspacePanels({
   const unsubs = [
     bus?.on('workspace:toggle-collapse', toggleCollapsed),
     bus?.on('workspace:set-collapsed', ({ collapsed } = {}) => setCollapsed(collapsed)),
+    bus?.on('right-panel:toggle', toggleRightPanel),
+    bus?.on('right-panel:set-open', ({ open } = {}) => setRightPanelOpen(open)),
     bus?.on('dev:mode-changed', () => syncMobileDrawer({ notify: false })),
     bus?.on('tabs:changed', ({ group } = {}) => {
       if (group === 'leftnav') {
@@ -596,17 +708,20 @@ export function initWorkspacePanels({
     rightResizer?.removeEventListener('pointerdown', onRightDown);
     rightResizer?.removeEventListener('dblclick', onRightDblClick);
     rightResizer?.removeEventListener('keydown', onRightKey);
+    inspectorEl?.removeEventListener?.('wheel', onInspectorWheel);
     toggleButton?.removeEventListener('click', onToggleClick);
     mobileLeftBtn?.removeEventListener('click', onMobileLeftToggle);
-    mobileRightBtn?.removeEventListener('click', onMobileRightToggle);
-    mobileScrim?.removeEventListener('click', onMobileClose);
+    for (const btn of rightPanelToggleBtns) {
+      btn.removeEventListener('click', onRightPanelToggle);
+    }
+    mobileScrim?.removeEventListener('click', onScrimClick);
     for (const btn of mobileLeftCloseBtns) {
-      btn.removeEventListener('click', onMobileClose);
+      btn.removeEventListener('click', onMobileLeftClose);
     }
-    for (const btn of mobileRightCloseBtns) {
-      btn.removeEventListener('click', onMobileClose);
+    for (const btn of rightPanelCloseBtns) {
+      btn.removeEventListener('click', onRightPanelClose);
     }
-    document?.removeEventListener?.('keydown', onMobileKeyDown);
+    document?.removeEventListener?.('keydown', onKeyDown);
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', onPointerUp);
     window.removeEventListener('pointercancel', onPointerCancel);
@@ -622,6 +737,8 @@ export function initWorkspacePanels({
   return {
     toggleCollapsed,
     setCollapsed,
+    toggleRightPanel,
+    setRightPanelOpen,
     setPanelWidth,
     applyWidths,
     destroy,
