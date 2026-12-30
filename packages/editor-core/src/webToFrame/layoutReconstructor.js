@@ -20,14 +20,21 @@ import {
   WEB_TO_FRAME_LIMITS,
 } from './constants.js';
 import {
+  CAPTURE_PACKAGE_LIMITS,
+  computeSha256Hex,
+} from './capturePackage.js';
+import {
   extractCssBackgroundUrls,
   extractPrimaryBorder,
   mapCssFontFamily,
   normalizeCssFontWeight,
+  parseCssBorderStyleDashPattern,
   parseCssBoxShadows,
   parseCssColor,
   parseCssGridTracks,
   parseCssLinearGradients,
+  parseCssRadialGradients,
+  parseCssTransform2D,
   parseCssUniformBorderRadius,
   parsePx,
 } from './colorAndStyle.js';
@@ -147,6 +154,21 @@ function resolveTextAlign(rawAlign) {
   return 'left';
 }
 
+function buildStrokeSpecFromBorder(borderInfo, align = 'INSIDE') {
+  if (!borderInfo) return [];
+  const dashPattern = borderInfo.dashPattern
+    || parseCssBorderStyleDashPattern(borderInfo.borderStyle, borderInfo.width);
+  return [{
+    type: 'SOLID',
+    color: borderInfo.color,
+    width: borderInfo.width,
+    opacity: borderInfo.opacity,
+    align,
+    visible: true,
+    ...(dashPattern ? { dashPattern } : {}),
+  }];
+}
+
 function buildFillsFromElement(el, assetIdByUrl, diagnostics, assetStats) {
   const fills = [];
   const style = el.styles || {};
@@ -165,7 +187,11 @@ function buildFillsFromElement(el, assetIdByUrl, diagnostics, assetStats) {
     const lowerBg = bgImage.toLowerCase();
     if (lowerBg.includes('gradient(')) {
       const gradResult = parseCssLinearGradients(bgImage, el.rect || null);
+      const radialResult = parseCssRadialGradients(bgImage);
       for (const fill of gradResult.fills) {
+        fills.push(fill);
+      }
+      for (const fill of radialResult.fills) {
         fills.push(fill);
       }
       if (gradResult.repeatingApproximated) {
@@ -176,34 +202,41 @@ function buildFillsFromElement(el, assetIdByUrl, diagnostics, assetStats) {
           { selector: buildElementLabel(el), group: 'Effects' },
         ));
       }
-      if (gradResult.hasUnsupportedGradient && gradResult.fills.length === 0) {
+      const hasConicOrUnsupported = radialResult.hasUnsupported
+        || (gradResult.hasUnsupportedGradient && radialResult.fills.length === 0);
+      if (hasConicOrUnsupported && gradResult.fills.length === 0 && radialResult.fills.length === 0) {
         diagnostics.push(buildDiagnosticEntry(
           DIAGNOSTIC_CATEGORIES.APPROXIMATED,
-          'RADIAL_OR_CONIC_GRADIENT',
-          `CSS radial/conic or unsupported gradient on "${buildElementLabel(el)}" is not reconstructed directly.`,
+          'UNSUPPORTED_GRADIENT',
+          `CSS conic or repeating-radial gradient on "${buildElementLabel(el)}" is not reconstructed directly.`,
           { selector: buildElementLabel(el), group: 'Effects' },
         ));
-      } else if (gradResult.hasUnsupportedGradient) {
+      } else if (hasConicOrUnsupported) {
         diagnostics.push(buildDiagnosticEntry(
           DIAGNOSTIC_CATEGORIES.APPROXIMATED,
           'GRADIENT_APPROXIMATED',
-          `Additional radial/conic gradient layer on "${buildElementLabel(el)}" omitted while linear gradient layers were preserved.`,
+          `Additional unsupported gradient layer on "${buildElementLabel(el)}" omitted while supported linear/radial layers were preserved.`,
           { selector: buildElementLabel(el), group: 'Effects' },
         ));
       }
     }
 
     const urls = extractCssBackgroundUrls(bgImage);
+    const bgRepeat = String(style.backgroundRepeat || '').toLowerCase();
+    const isTiled = bgRepeat === 'repeat' || bgRepeat === 'repeat-x' || bgRepeat === 'repeat-y';
     for (const bgUrl of urls) {
       const mapped = assetIdByUrl.get(bgUrl);
       if (mapped?.assetId) {
         const bgSize = String(style.backgroundSize || '').toLowerCase();
+        const scaleMode = isTiled
+          ? 'TILE'
+          : (bgSize.includes('contain') ? 'FIT' : 'FILL');
         fills.push({
           type: 'IMAGE',
           visible: true,
           opacity: 1,
           assetId: mapped.assetId,
-          scaleMode: bgSize.includes('contain') ? 'FIT' : 'FILL',
+          scaleMode,
           scale: 1,
           offsetX: 0,
           offsetY: 0,
@@ -216,7 +249,7 @@ function buildFillsFromElement(el, assetIdByUrl, diagnostics, assetStats) {
   return fills;
 }
 
-function buildLayoutMetadata(style, rect) {
+function buildLayoutMetadata(style, rect, el = null) {
   const display = String(style?.display || 'block').toLowerCase();
   const position = String(style?.position || 'static').toLowerCase();
   const meta = {
@@ -233,10 +266,25 @@ function buildLayoutMetadata(style, rect) {
     columnGap: roundCoord(parsePx(style?.columnGap, 0)),
   };
 
+  if (style?.marginTop || style?.marginRight || style?.marginBottom || style?.marginLeft) {
+    meta.margin = {
+      top: roundCoord(parsePx(style?.marginTop, 0)),
+      right: roundCoord(parsePx(style?.marginRight, 0)),
+      bottom: roundCoord(parsePx(style?.marginBottom, 0)),
+      left: roundCoord(parsePx(style?.marginLeft, 0)),
+    };
+  }
+  if (style?.boxSizing) meta.boxSizing = String(style.boxSizing).slice(0, 24);
+  if (style?.minWidth && style.minWidth !== '0px' && style.minWidth !== 'auto') meta.minWidth = String(style.minWidth).slice(0, 24);
+  if (style?.maxWidth && style.maxWidth !== 'none') meta.maxWidth = String(style.maxWidth).slice(0, 24);
+  if (style?.minHeight && style.minHeight !== '0px' && style.minHeight !== 'auto') meta.minHeight = String(style.minHeight).slice(0, 24);
+  if (style?.maxHeight && style.maxHeight !== 'none') meta.maxHeight = String(style.maxHeight).slice(0, 24);
+
   if (display.includes('flex')) {
     meta.layoutMode = String(style?.flexDirection || 'row').startsWith('column') ? 'VERTICAL' : 'HORIZONTAL';
     meta.primaryAxisAlign = String(style?.justifyContent || 'flex-start');
     meta.counterAxisAlign = String(style?.alignItems || 'stretch');
+    if (style?.flexWrap && style.flexWrap !== 'nowrap') meta.flexWrap = String(style.flexWrap).slice(0, 24);
   } else if (display.includes('grid')) {
     const colTracks = parseCssGridTracks(style?.gridTemplateColumns);
     const rowTracks = parseCssGridTracks(style?.gridTemplateRows);
@@ -249,6 +297,11 @@ function buildLayoutMetadata(style, rect) {
     meta.justifyItems = String(style?.justifyItems || 'normal').slice(0, 32);
     meta.alignContent = String(style?.alignContent || 'normal').slice(0, 32);
   }
+
+  if (style?.flexGrow && style.flexGrow !== '0') meta.flexGrow = String(style.flexGrow).slice(0, 16);
+  if (style?.flexShrink && style.flexShrink !== '1') meta.flexShrink = String(style.flexShrink).slice(0, 16);
+  if (style?.flexBasis && style.flexBasis !== 'auto') meta.flexBasis = String(style.flexBasis).slice(0, 24);
+  if (style?.order && style.order !== '0') meta.order = String(style.order).slice(0, 16);
 
   const hasGridItemPlacement = (
     (style?.gridColumnStart && style.gridColumnStart !== 'auto')
@@ -280,6 +333,22 @@ function buildLayoutMetadata(style, rect) {
       scrollBehavior: 'viewport-pin-metadata',
     };
   }
+
+  if (style?.overflowX && style.overflowX !== 'visible') meta.overflowX = String(style.overflowX).slice(0, 20);
+  if (style?.overflowY && style.overflowY !== 'visible') meta.overflowY = String(style.overflowY).slice(0, 20);
+  if (style?.whiteSpace && style.whiteSpace !== 'normal') meta.whiteSpace = String(style.whiteSpace).slice(0, 24);
+  if (style?.wordBreak && style.wordBreak !== 'normal') meta.wordBreak = String(style.wordBreak).slice(0, 24);
+  if (style?.overflowWrap && style.overflowWrap !== 'normal') meta.overflowWrap = String(style.overflowWrap).slice(0, 24);
+  if (style?.textOverflow && style.textOverflow !== 'clip') meta.textOverflow = String(style.textOverflow).slice(0, 24);
+  if (style?.textShadow && style.textShadow !== 'none') meta.textShadow = String(style.textShadow).slice(0, 120);
+  if (style?.clipPath && style.clipPath !== 'none') meta.clipPath = String(style.clipPath).slice(0, 160);
+  if (style?.mixBlendMode && style.mixBlendMode !== 'normal') meta.mixBlendMode = String(style.mixBlendMode).slice(0, 32);
+  if (style?.transform && style.transform !== 'none') meta.transform = String(style.transform).slice(0, 160);
+  if (style?.transformOrigin) meta.transformOrigin = String(style.transformOrigin).slice(0, 64);
+  if (style?.backgroundPosition) meta.backgroundPosition = String(style.backgroundPosition).slice(0, 48);
+  if (style?.backgroundRepeat && style.backgroundRepeat !== 'repeat') meta.backgroundRepeat = String(style.backgroundRepeat).slice(0, 32);
+  if (style?.objectPosition) meta.objectPosition = String(style.objectPosition).slice(0, 48);
+  if (el?.pseudoRole) meta.pseudoRole = el.pseudoRole;
 
   if (style?.filter && style.filter !== 'none') {
     meta.sourceFilter = String(style.filter).slice(0, 120);
@@ -685,6 +754,64 @@ function reconstructViewportIntoPage({
     const height = Math.max(0, roundCoord(parsePx(rect.height, 0)));
     const opacity = Math.max(0, Math.min(1, parsePx(style.opacity, 1)));
 
+    const transformInfo = parseCssTransform2D(style.transform);
+    const rotation = transformInfo.rotateDeg || 0;
+
+    function emitEdgeBorderLines(parentId, bx, by, bw, bh, borderSides, edgeOpacity) {
+      for (const s of borderSides.sides) {
+        const dashPattern = s.dashPattern || parseCssBorderStyleDashPattern(s.borderStyle, s.width);
+        let lx = bx;
+        let ly = by;
+        let lw = bw;
+        let lh = 0;
+        let lineRot = 0;
+        if (s.side === 'top') {
+          lx = bx;
+          ly = by + s.width / 2;
+          lw = Math.max(1, bw);
+          lh = 0;
+        } else if (s.side === 'bottom') {
+          lx = bx;
+          ly = by + bh - s.width / 2;
+          lw = Math.max(1, bw);
+          lh = 0;
+        } else if (s.side === 'left') {
+          lx = bx + s.width / 2;
+          ly = by;
+          lw = 0;
+          lh = Math.max(1, bh);
+        } else if (s.side === 'right') {
+          lx = bx + bw - s.width / 2;
+          ly = by;
+          lw = 0;
+          lh = Math.max(1, bh);
+        }
+        engine.createNode(pageId, {
+          type: NODE_TYPES.LINE,
+          name: `${label} border-${s.side}`,
+          parentId,
+          opacity: edgeOpacity,
+          rotation: lineRot,
+          position: { x: roundCoord(lx), y: roundCoord(ly) },
+          size: { width: roundCoord(lw), height: lh },
+          fills: [],
+          strokes: [{
+            type: 'SOLID',
+            color: s.color,
+            width: s.width,
+            opacity: s.opacity,
+            align: 'CENTER',
+            visible: true,
+            ...(dashPattern ? { dashPattern } : {}),
+          }],
+          effects: [],
+          metadata: { sourceTag: 'border-side', borderSide: s.side },
+        });
+        stats.nodeCount += 1;
+        stats.shapeCount += 1;
+      }
+    }
+
     // Handle <img> nodes
     if (tag === 'IMG') {
       if (width < 1 || height < 1) return;
@@ -698,23 +825,27 @@ function reconstructViewportIntoPage({
           }
         }
       }
+      const isSvgImage = mapped?.mimeType === 'image/svg+xml'
+        || /\.svg(\?|$|#)/i.test(String(el.imageUrl || ''));
       const radiusInfo = parseCssUniformBorderRadius(style, width, height);
       const borderInfo = extractPrimaryBorder(style);
       const effects = parseCssBoxShadows(style.boxShadow);
       const fills = [];
 
       if (mapped?.assetId) {
+        const objFit = String(style.objectFit || '').toLowerCase();
         fills.push({
           type: 'IMAGE',
           visible: true,
           opacity: 1,
           assetId: mapped.assetId,
-          scaleMode: String(style.objectFit || '').toLowerCase() === 'contain' ? 'FIT' : 'FILL',
+          scaleMode: (isSvgImage || objFit === 'contain' || objFit === 'scale-down') ? 'FIT' : 'FILL',
           scale: 1,
           offsetX: 0,
           offsetY: 0,
         });
-        stats.imageCount += 1;
+        if (isSvgImage) stats.svgCount += 1;
+        else stats.imageCount += 1;
       } else {
         fills.push({ type: 'SOLID', visible: true, color: '#E2E8F0', opacity: 1 });
         // Avoid double-reporting assets already reported by assetExtractor
@@ -731,66 +862,229 @@ function reconstructViewportIntoPage({
 
       engine.createNode(pageId, {
         type: NODE_TYPES.RECTANGLE,
-        name: label,
+        name: isSvgImage ? (el.ariaLabel || el.alt || `SVG Icon · ${label}`).slice(0, 80) : label,
         parentId: hfParentId,
         opacity,
+        rotation,
         position: { x, y },
         size: { width: Math.max(1, width), height: Math.max(1, height) },
         fills,
-        strokes: borderInfo
-          ? [{ type: 'SOLID', color: borderInfo.color, width: borderInfo.width, opacity: borderInfo.opacity, align: 'INSIDE', visible: true }]
-          : [],
+        strokes: borderInfo && borderInfo.isUniformAllSides ? buildStrokeSpecFromBorder(borderInfo) : [],
         effects,
         metadata: {
           cornerRadius: radiusInfo.cornerRadius,
-          sourceTag: 'img',
+          ...(radiusInfo.approximatedNonUniform ? { cornerRadii: radiusInfo.cornerRadii } : {}),
+          sourceTag: isSvgImage ? 'svg-img' : 'img',
           assetUrl: el.imageUrl || null,
           ...(mapped?.mimeType ? { assetMimeType: mapped.mimeType } : {}),
+          ...(style.objectPosition ? { objectPosition: String(style.objectPosition).slice(0, 48) } : {}),
         },
       });
       stats.nodeCount += 1;
+      if (borderInfo && !borderInfo.isUniformAllSides && borderInfo.sides?.length) {
+        emitEdgeBorderLines(hfParentId, x, y, Math.max(1, width), Math.max(1, height), borderInfo, opacity);
+      }
       return;
+    }
+
+    // Handle icon font glyph nodes (Font Awesome, Material Icons, Bootstrap Icons, etc.)
+    if (el.iconFont && el.iconFont.glyph) {
+      if (width < 1 || height < 1) return;
+      const ic = el.iconFont;
+      const icColor = parseCssColor(ic.color || style.color) || { color: '#0F172A', opacity: 1, isTransparent: false };
+      const icSize = Math.max(8, Math.min(240, roundCoord(Number(ic.size) || parsePx(style.fontSize, Math.min(width, height)))));
+      const icWeight = normalizeCssFontWeight(ic.weight || style.fontWeight);
+      const icStyle = ic.style === 'italic' ? 'italic' : 'normal';
+      const mappedIconFont = mapCssFontFamily(ic.family || style.fontFamily, importedFontFamilies, {
+        preserveMissingFamily: true,
+        resolvedFontFamily: ic.family,
+        weight: icWeight,
+        style: icStyle,
+        stagedFonts,
+      });
+      engine.createNode(pageId, {
+        type: NODE_TYPES.TEXT,
+        name: (el.ariaLabel || `Icon · ${ic.family || 'glyph'}`).slice(0, 64),
+        parentId: hfParentId,
+        opacity,
+        rotation,
+        position: { x, y },
+        size: { width: Math.max(icSize, width), height: Math.max(icSize, height) },
+        fills: [{ type: 'SOLID', visible: true, color: icColor.color, opacity: icColor.opacity }],
+        strokes: [],
+        effects: [],
+        text: normalizeTextData({
+          characters: ic.glyph,
+          fontFamily: mappedIconFont.fontFamily,
+          ...(mappedIconFont.isCustomFont ? { isCustomFont: true } : {}),
+          fontSize: icSize,
+          fontWeight: icWeight,
+          fontStyle: icStyle,
+          textAlign: 'center',
+          verticalAlign: 'middle',
+          lineHeight: 1,
+          letterSpacing: 0,
+          textDecoration: 'none',
+          textTransform: 'none',
+          autoResize: 'none',
+        }, { isCustomFont: Boolean(mappedIconFont.isCustomFont) }),
+        metadata: {
+          sourceTag: 'icon-font',
+          iconFont: {
+            family: ic.family || '',
+            codePoint: ic.codePoint || '',
+            pseudo: ic.pseudo || 'before',
+            extractionStatus: mappedIconFont.missing ? 'font-missing' : 'icon-font-glyph',
+          },
+          fontInfo: buildFontInfoMetadata(style, mappedIconFont, icWeight, icStyle),
+        },
+      });
+      stats.nodeCount += 1;
+      stats.textCount += 1;
+      if (mappedIconFont.missing) {
+        pushUniqueDiagnostic(buildDiagnosticEntry(
+          DIAGNOSTIC_CATEGORIES.APPROXIMATED,
+          'ICON_FONT_UNAVAILABLE',
+          `Icon font "${ic.family || 'unknown'}" glyph (${ic.codePoint || ic.glyph}) on "${label}" preserved its codepoint and family identity; import the icon font file for exact glyph rendering.`,
+          { selector: label, fontFamily: ic.family || '', group: 'Assets' },
+        ));
+      }
+      return;
+    }
+
+    // Handle CSS mask-image tinted SVG icon nodes
+    if (el.maskIcon && (el.maskIcon.svgKey || el.maskIcon.imageUrl)) {
+      if (width < 1 || height < 1) return;
+      const maskKey = el.maskIcon.svgKey || el.maskIcon.imageUrl;
+      const mapped = assetIdByUrl.get(maskKey) || null;
+      if (mapped?.assetId) {
+        engine.createNode(pageId, {
+          type: NODE_TYPES.RECTANGLE,
+          name: (el.ariaLabel || `Mask Icon · ${label}`).slice(0, 80),
+          parentId: hfParentId,
+          opacity,
+          rotation,
+          position: { x, y },
+          size: { width: Math.max(1, width), height: Math.max(1, height) },
+          fills: [{
+            type: 'IMAGE',
+            visible: true,
+            opacity: 1,
+            assetId: mapped.assetId,
+            scaleMode: 'FIT',
+            scale: 1,
+            offsetX: 0,
+            offsetY: 0,
+          }],
+          strokes: [],
+          effects: [],
+          metadata: {
+            sourceTag: 'svg-mask',
+            assetMimeType: mapped.mimeType || 'image/svg+xml',
+            svg: {
+              kind: 'css-mask',
+              resolvedColor: el.maskIcon.color || style.backgroundColor || '',
+              extractionStatus: 'vector-svg',
+            },
+          },
+        });
+        stats.nodeCount += 1;
+        stats.svgCount += 1;
+        return;
+      }
+      pushUniqueDiagnostic(buildDiagnosticEntry(
+        DIAGNOSTIC_CATEGORIES.FAILED_EXTRACTION,
+        'CSS_MASK_ICON_UNAVAILABLE',
+        `CSS mask icon "${maskKey}" on "${label}" could not be extracted into a safe SVG vector.`,
+        { selector: label, group: 'Assets' },
+      ));
     }
 
     // Handle inline <svg> nodes
     if (tag === 'SVG') {
       if (width < 1 || height < 1) return;
-      const mapped = el.svgKey ? assetIdByUrl.get(el.svgKey) : null;
-      const fills = mapped?.assetId
-        ? [{
-          type: 'IMAGE',
-          visible: true,
-          opacity: 1,
-          assetId: mapped.assetId,
-          scaleMode: 'FIT',
-          scale: 1,
-          offsetX: 0,
-          offsetY: 0,
-        }]
-        : [{ type: 'SOLID', visible: true, color: '#94A3B8', opacity: 0.4 }];
+      const lookupKey = el.svgKey || el.imageUrl || '';
+      const mapped = lookupKey ? assetIdByUrl.get(lookupKey) : null;
+      const svgLabel = String(el.ariaLabel || el.svgMeta?.label || '').trim();
+      const friendlyName = svgLabel
+        ? `SVG · ${svgLabel}`.slice(0, 80)
+        : (label !== 'svg' ? label : (mapped?.fileName ? mapped.fileName.replace(/\.svg$/i, '') : 'SVG Vector'));
 
       if (mapped?.assetId) {
         stats.svgCount += 1;
-      } else {
-        pushUniqueDiagnostic(buildDiagnosticEntry(
-          DIAGNOSTIC_CATEGORIES.FAILED_EXTRACTION,
-          'SVG_EXTRACTION_FAILED',
-          `Inline SVG "${label}" failed sanitization or asset import; fallback placeholder created.`,
-          { selector: label },
-        ));
+        engine.createNode(pageId, {
+          type: NODE_TYPES.RECTANGLE,
+          name: friendlyName,
+          parentId: hfParentId,
+          opacity,
+          rotation,
+          position: { x, y },
+          size: { width: Math.max(1, width), height: Math.max(1, height) },
+          fills: [{
+            type: 'IMAGE',
+            visible: true,
+            opacity: 1,
+            assetId: mapped.assetId,
+            scaleMode: 'FIT',
+            scale: 1,
+            offsetX: 0,
+            offsetY: 0,
+          }],
+          strokes: [],
+          effects: [],
+          metadata: {
+            sourceTag: 'svg',
+            assetMimeType: 'image/svg+xml',
+            svg: {
+              kind: el.svgMeta?.kind || 'inline-svg',
+              viewBox: el.svgMeta?.viewBox || '',
+              preserveAspectRatio: el.svgMeta?.preserveAspectRatio || '',
+              resolvedColor: el.svgMeta?.resolvedColor || style.color || '',
+              extractionStatus: 'vector-svg',
+            },
+          },
+        });
+        stats.nodeCount += 1;
+        return;
       }
+
+      // Honest unavailable SVG fallback — NEVER draw a misleading gray solid box named "SVG Graphic"
+      const reason = el.svgMeta?.reason || (el.svgKey ? 'SVG payload missing or rejected during sanitization.' : 'External/sprite SVG source unavailable.');
+      pushUniqueDiagnostic(buildDiagnosticEntry(
+        DIAGNOSTIC_CATEGORIES.FAILED_EXTRACTION,
+        'SVG_EXTRACTION_FAILED',
+        `SVG "${friendlyName}" could not be reconstructed as vector markup: ${reason}`,
+        { selector: label, group: 'Assets' },
+      ));
 
       engine.createNode(pageId, {
         type: NODE_TYPES.RECTANGLE,
-        name: label === 'svg' ? 'SVG Graphic' : label,
+        name: `Unavailable SVG · ${svgLabel || label}`.slice(0, 80),
         parentId: hfParentId,
         opacity,
+        rotation,
         position: { x, y },
         size: { width: Math.max(1, width), height: Math.max(1, height) },
-        fills,
-        strokes: [],
+        fills: [],
+        strokes: [{
+          type: 'SOLID',
+          color: '#94A3B8',
+          width: 1,
+          opacity: 0.75,
+          align: 'INSIDE',
+          visible: true,
+          dashPattern: [3, 2],
+        }],
         effects: [],
-        metadata: { sourceTag: 'svg' },
+        metadata: {
+          sourceTag: 'svg-missing',
+          svg: {
+            kind: el.svgMeta?.kind || 'inline-svg',
+            viewBox: el.svgMeta?.viewBox || '',
+            extractionStatus: 'unavailable',
+            reason,
+          },
+        },
       });
       stats.nodeCount += 1;
       return;
@@ -804,6 +1098,7 @@ function reconstructViewportIntoPage({
         name: 'Divider (hr)',
         parentId: hfParentId,
         opacity,
+        rotation,
         position: { x, y },
         size: { width: Math.max(4, width), height: 0 },
         fills: [],
@@ -814,6 +1109,7 @@ function reconstructViewportIntoPage({
           opacity: borderInfo?.opacity ?? 1,
           align: 'CENTER',
           visible: true,
+          ...(borderInfo?.dashPattern ? { dashPattern: borderInfo.dashPattern } : {}),
         }],
         effects: [],
         metadata: { sourceTag: 'hr' },
@@ -834,11 +1130,13 @@ function reconstructViewportIntoPage({
       pushUniqueDiagnostic(buildDiagnosticEntry(
         DIAGNOSTIC_CATEGORIES.APPROXIMATED,
         'NON_UNIFORM_BORDER_RADIUS',
-        `Non-uniform border-radius on "${label}" averaged to uniform ${radiusInfo.cornerRadius}px cornerRadius.`,
-        { selector: label },
+        `Non-uniform border-radius on "${label}" averaged to uniform ${radiusInfo.cornerRadius}px cornerRadius (per-corner radii preserved in metadata).`,
+        { selector: label, group: 'Effects' },
       ));
     }
 
+    const hasUniformBorder = Boolean(borderInfo && borderInfo.isUniformAllSides);
+    const hasPartialBorder = Boolean(borderInfo && !borderInfo.isUniformAllSides && borderInfo.sides?.length);
     const hasContainerDecoration = fills.length > 0 || Boolean(borderInfo) || effects.length > 0 || radiusInfo.cornerRadius > 0;
 
     // Handle native rich text collapsed inline container (multiple styles in ONE editable TEXT node)
@@ -863,7 +1161,8 @@ function reconstructViewportIntoPage({
         ));
       }
       const rtRect = el.richText.rect || rect;
-      const tWidth = Math.max(8, roundCoord(parsePx(rtRect.width, width)));
+      const rawRtW = parsePx(rtRect.width, width);
+      const tWidth = Math.max(8, roundCoord(rawRtW + (String(style.whiteSpace || '').toLowerCase() === 'nowrap' ? 2 : 0)));
       const tHeight = Math.max(12, roundCoord(parsePx(rtRect.height, height)));
 
       let targetParentId = hfParentId;
@@ -873,22 +1172,25 @@ function reconstructViewportIntoPage({
           name: label,
           parentId: hfParentId,
           opacity,
+          rotation,
           position: { x, y },
           size: { width: Math.max(1, width), height: Math.max(1, height) },
           fills,
-          strokes: borderInfo
-            ? [{ type: 'SOLID', color: borderInfo.color, width: borderInfo.width, opacity: borderInfo.opacity, align: 'INSIDE', visible: true }]
-            : [],
+          strokes: hasUniformBorder ? buildStrokeSpecFromBorder(borderInfo) : [],
           effects,
           metadata: {
             ...(radiusInfo.cornerRadius > 0 ? { cornerRadius: radiusInfo.cornerRadius } : {}),
-            layout: buildLayoutMetadata(style, rect),
+            ...(radiusInfo.approximatedNonUniform ? { cornerRadii: radiusInfo.cornerRadii } : {}),
+            layout: buildLayoutMetadata(style, rect, el),
             sourceTag: tag.toLowerCase(),
           },
         });
         stats.nodeCount += 1;
         stats.frameCount += 1;
         targetParentId = wrapper.id;
+        if (hasPartialBorder) {
+          emitEdgeBorderLines(wrapper.id, x, y, Math.max(1, width), Math.max(1, height), borderInfo, 1);
+        }
       }
 
       engine.createNode(pageId, {
@@ -896,6 +1198,7 @@ function reconstructViewportIntoPage({
         name: el.richText.text.trim().slice(0, 36) || label,
         parentId: targetParentId,
         opacity: hasContainerDecoration ? 1 : opacity,
+        rotation: hasContainerDecoration ? 0 : rotation,
         position: {
           x: roundCoord(viewportOriginX + parsePx(rtRect.x, rect.x)),
           y: roundCoord(viewportOriginY + parsePx(rtRect.y, rect.y)),
@@ -951,7 +1254,9 @@ function reconstructViewportIntoPage({
       }
       const textColor = parseCssColor(style.color);
       const runRect = run.rect || rect;
-      const tWidth = Math.max(8, roundCoord(parsePx(runRect.width, width)));
+      const rawRunW = parsePx(runRect.width, width);
+      const isNoWrap = String(style.whiteSpace || '').toLowerCase() === 'nowrap';
+      const tWidth = Math.max(8, roundCoord(rawRunW + (isNoWrap ? 2 : 0)));
       const tHeight = Math.max(12, roundCoord(parsePx(runRect.height, height)));
       const fontSize = Math.max(8, Math.min(240, roundCoord(parsePx(style.fontSize, 16))));
       const letterSpacing = Math.max(-20, Math.min(100, roundCoord(parsePx(style.letterSpacing, 0))));
@@ -964,6 +1269,7 @@ function reconstructViewportIntoPage({
         name: run.text.trim().slice(0, 36) || label,
         parentId: hfParentId,
         opacity,
+        rotation,
         position: {
           x: roundCoord(viewportOriginX + parsePx(runRect.x, rect.x)),
           y: roundCoord(viewportOriginY + parsePx(runRect.y, rect.y)),
@@ -1009,17 +1315,30 @@ function reconstructViewportIntoPage({
           name: label,
           parentId: hfParentId,
           opacity,
+          rotation,
           position: { x, y },
           size: { width: Math.max(4, width), height: 0 },
           fills: [],
-          strokes: [{
-            type: 'SOLID',
-            color: borderInfo.color,
-            width: borderInfo.width,
-            opacity: borderInfo.opacity,
-            align: 'CENTER',
-            visible: true,
-          }],
+          strokes: buildStrokeSpecFromBorder(borderInfo, 'CENTER'),
+          effects,
+          metadata: { sourceTag: tag.toLowerCase() },
+        });
+        stats.nodeCount += 1;
+        stats.shapeCount += 1;
+        return;
+      }
+
+      if (borderInfo && borderInfo.isSingleVerticalLine && fills.length === 0 && width <= 6) {
+        engine.createNode(pageId, {
+          type: NODE_TYPES.LINE,
+          name: label,
+          parentId: hfParentId,
+          opacity,
+          rotation: rotation + 90,
+          position: { x, y },
+          size: { width: Math.max(4, height), height: 0 },
+          fills: [],
+          strokes: buildStrokeSpecFromBorder(borderInfo, 'CENTER'),
           effects,
           metadata: { sourceTag: tag.toLowerCase() },
         });
@@ -1034,23 +1353,28 @@ function reconstructViewportIntoPage({
         name: label,
         parentId: hfParentId,
         opacity,
+        rotation,
         position: { x, y },
         size: { width: Math.max(1, width), height: Math.max(1, height) },
         fills,
-        strokes: borderInfo
-          ? [{ type: 'SOLID', color: borderInfo.color, width: borderInfo.width, opacity: borderInfo.opacity, align: 'INSIDE', visible: true }]
-          : [],
+        strokes: hasUniformBorder ? buildStrokeSpecFromBorder(borderInfo) : [],
         effects,
         metadata: {
           ...(nodeType === NODE_TYPES.RECTANGLE && radiusInfo.cornerRadius > 0
             ? { cornerRadius: radiusInfo.cornerRadius }
             : {}),
-          layout: buildLayoutMetadata(style, rect),
+          ...(nodeType === NODE_TYPES.RECTANGLE && radiusInfo.approximatedNonUniform
+            ? { cornerRadii: radiusInfo.cornerRadii }
+            : {}),
+          layout: buildLayoutMetadata(style, rect, el),
           sourceTag: tag.toLowerCase(),
         },
       });
       stats.nodeCount += 1;
       stats.shapeCount += 1;
+      if (hasPartialBorder) {
+        emitEdgeBorderLines(hfParentId, x, y, Math.max(1, width), Math.max(1, height), borderInfo, opacity);
+      }
       return;
     }
 
@@ -1067,22 +1391,26 @@ function reconstructViewportIntoPage({
       name: label,
       parentId: hfParentId,
       opacity,
+      rotation,
       position: { x, y },
       size: { width: Math.max(1, width), height: Math.max(1, height) },
       fills,
-      strokes: borderInfo
-        ? [{ type: 'SOLID', color: borderInfo.color, width: borderInfo.width, opacity: borderInfo.opacity, align: 'INSIDE', visible: true }]
-        : [],
+      strokes: hasUniformBorder ? buildStrokeSpecFromBorder(borderInfo) : [],
       effects,
       metadata: {
         clipContent,
         ...(radiusInfo.cornerRadius > 0 ? { cornerRadius: radiusInfo.cornerRadius } : {}),
-        layout: buildLayoutMetadata(style, rect),
+        ...(radiusInfo.approximatedNonUniform ? { cornerRadii: radiusInfo.cornerRadii } : {}),
+        layout: buildLayoutMetadata(style, rect, el),
         sourceTag: tag.toLowerCase(),
       },
     });
     stats.nodeCount += 1;
     stats.frameCount += 1;
+
+    if (hasPartialBorder) {
+      emitEdgeBorderLines(frameNode.id, x, y, Math.max(1, width), Math.max(1, height), borderInfo, 1);
+    }
 
     // Direct text runs + children interleaved in DOM paint order (reversed for DEC-010).
     // Child elements first (in reverse), and text runs placed above background / at top in DEC-010 index 0..k.
@@ -1118,7 +1446,9 @@ function reconstructViewportIntoPage({
       const run = textRuns[rIdx];
       const textColor = parseCssColor(style.color);
       const runRect = run.rect || rect;
-      const tWidth = Math.max(8, roundCoord(parsePx(runRect.width, width)));
+      const rawRunW = parsePx(runRect.width, width);
+      const isNoWrap = String(style.whiteSpace || '').toLowerCase() === 'nowrap';
+      const tWidth = Math.max(8, roundCoord(rawRunW + (isNoWrap ? 2 : 0)));
       const tHeight = Math.max(12, roundCoord(parsePx(runRect.height, height)));
       const fontSize = Math.max(8, Math.min(240, roundCoord(parsePx(style.fontSize, 16))));
       const letterSpacing = Math.max(-20, Math.min(100, roundCoord(parsePx(style.letterSpacing, 0))));
@@ -1201,13 +1531,233 @@ function reconstructViewportIntoPage({
 }
 
 /**
+ * Stage validated Capture Package assets, referenced inline/mask SVGs, and custom fonts.
+ * Pure cross-runtime implementation (Uint8Array + Web Crypto SHA-256) so it runs identically
+ * in Node.js server validation and browser Web Workers.
+ *
+ * Only stages `svgPayloads` that are actually referenced by nodes (`el.svgKey` or
+ * `el.maskIcon.svgKey`) and deduplicates by SHA-256 against `decodedAssets` so identical
+ * SVGs never consume duplicate asset slots.
+ */
+export async function stageValidatedPackageAssets({
+  normalizedPackage,
+  decodedAssets = [],
+  decodedFonts = [],
+  createAssetId = (kind) => generateId(kind === 'font' ? 'wtff' : 'wtfa'),
+} = {}) {
+  const stagedAssets = [];
+  const stagedFonts = [];
+  const assetByHash = new Map();
+  const assetIdByUrl = new Map();
+  const failedUrls = new Set();
+  const diagnostics = [];
+  const importedFontFamilies = [];
+  let totalBytes = 0;
+  let svgAssetsStaged = 0;
+  let svgAssetsDeduplicated = 0;
+
+  for (const asset of decodedAssets || []) {
+    const bytes = asset.bytes instanceof Uint8Array
+      ? asset.bytes
+      : new Uint8Array(asset.bytes || []);
+    if (bytes.length === 0) continue;
+    const sha256 = String(asset.sha256 || await computeSha256Hex(bytes)).toLowerCase();
+    const existing = assetByHash.get(sha256);
+    if (existing) {
+      if (asset.url) {
+        assetIdByUrl.set(asset.url, {
+          assetId: existing.tempAssetId,
+          fileName: existing.fileName,
+          mimeType: existing.mimeType,
+          width: existing.width,
+          height: existing.height,
+        });
+      }
+      continue;
+    }
+    const tempAssetId = createAssetId('image');
+    totalBytes += bytes.length;
+    const entry = {
+      tempAssetId,
+      kind: 'image',
+      fileName: asset.fileName || `${tempAssetId}.bin`,
+      mimeType: asset.mimeType,
+      byteSize: bytes.length,
+      width: asset.width ?? null,
+      height: asset.height ?? null,
+      sha256,
+      sourceUrl: asset.url || '',
+      bytes,
+    };
+    assetByHash.set(sha256, entry);
+    stagedAssets.push(entry);
+    if (asset.url) {
+      assetIdByUrl.set(asset.url, {
+        assetId: tempAssetId,
+        fileName: entry.fileName,
+        mimeType: entry.mimeType,
+        width: entry.width,
+        height: entry.height,
+      });
+    }
+  }
+
+  // Collect referenced svgKeys across all viewports (inline <svg> and CSS mask icons)
+  const referencedSvgKeys = new Set();
+  const viewports = [
+    normalizedPackage?.viewports?.desktop,
+    normalizedPackage?.viewports?.mobile,
+  ].filter(Boolean);
+
+  for (const vp of viewports) {
+    for (const node of vp.nodes || []) {
+      if (node?.svgKey) referencedSvgKeys.add(node.svgKey);
+      if (node?.maskIcon?.svgKey) referencedSvgKeys.add(node.maskIcon.svgKey);
+    }
+  }
+
+  const encoder = new TextEncoder();
+  const maxAssets = CAPTURE_PACKAGE_LIMITS.MAX_ASSETS || WEB_TO_FRAME_LIMITS.MAX_ASSETS_PER_IMPORT;
+  const maxTotalBytes = CAPTURE_PACKAGE_LIMITS.MAX_TOTAL_BINARY_BYTES || WEB_TO_FRAME_LIMITS.MAX_TOTAL_ASSETS_BYTES;
+  const maxSvgPayloads = CAPTURE_PACKAGE_LIMITS.MAX_SVG_PAYLOADS || 240;
+
+  for (const vp of viewports) {
+    for (const svgItem of vp.svgPayloads || []) {
+      const svgKey = svgItem?.svgKey || svgItem?.key;
+      const markup = svgItem?.markup || svgItem?.svgText;
+      if (!svgKey || !markup || !referencedSvgKeys.has(svgKey)) continue;
+      if (assetIdByUrl.has(svgKey)) continue;
+
+      const bytes = encoder.encode(markup);
+      if (bytes.length === 0 || bytes.length > CAPTURE_PACKAGE_LIMITS.MAX_SINGLE_SVG_BYTES) {
+        failedUrls.add(svgKey);
+        continue;
+      }
+      const sha256 = await computeSha256Hex(bytes);
+      const existing = assetByHash.get(sha256);
+      if (existing) {
+        svgAssetsDeduplicated += 1;
+        assetIdByUrl.set(svgKey, {
+          assetId: existing.tempAssetId,
+          fileName: existing.fileName,
+          mimeType: existing.mimeType,
+          width: svgItem.width || existing.width,
+          height: svgItem.height || existing.height,
+        });
+        continue;
+      }
+
+      // Allow inline vector SVGs beyond raster image cap up to maxSvgPayloads while respecting total byte budget
+      if (stagedAssets.length >= maxAssets + maxSvgPayloads || totalBytes + bytes.length > maxTotalBytes) {
+        failedUrls.add(svgKey);
+        diagnostics.push(buildDiagnosticEntry(
+          DIAGNOSTIC_CATEGORIES.APPROXIMATED,
+          'SVG_BUDGET_LIMIT',
+          `SVG "${svgItem.name || svgKey}" skipped because package asset or byte budget was reached.`,
+          { selector: svgKey, group: 'Assets' },
+        ));
+        continue;
+      }
+
+      const tempAssetId = createAssetId('image');
+      const safeBase = String(svgItem.name || svgKey)
+        .replace(/[^a-zA-Z0-9._-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 80) || svgKey;
+      const fileName = /\.svg$/i.test(safeBase) ? safeBase : `${safeBase}.svg`;
+      totalBytes += bytes.length;
+      const entry = {
+        tempAssetId,
+        kind: 'image',
+        fileName,
+        mimeType: 'image/svg+xml',
+        byteSize: bytes.length,
+        width: Number.isFinite(Number(svgItem.width)) && Number(svgItem.width) > 0 ? Number(svgItem.width) : null,
+        height: Number.isFinite(Number(svgItem.height)) && Number(svgItem.height) > 0 ? Number(svgItem.height) : null,
+        sha256,
+        sourceUrl: svgKey,
+        bytes,
+      };
+      assetByHash.set(sha256, entry);
+      stagedAssets.push(entry);
+      svgAssetsStaged += 1;
+      assetIdByUrl.set(svgKey, {
+        assetId: tempAssetId,
+        fileName: entry.fileName,
+        mimeType: entry.mimeType,
+        width: entry.width,
+        height: entry.height,
+      });
+    }
+  }
+
+  const fontByHash = new Map();
+  for (const font of decodedFonts || []) {
+    const bytes = font.bytes instanceof Uint8Array
+      ? font.bytes
+      : new Uint8Array(font.bytes || []);
+    if (bytes.length === 0) continue;
+    const sha256 = String(font.sha256 || await computeSha256Hex(bytes)).toLowerCase();
+    const existing = fontByHash.get(sha256);
+    if (existing) {
+      if (!importedFontFamilies.some((fam) => fam.toLowerCase() === font.family.toLowerCase())) {
+        importedFontFamilies.push(font.family);
+      }
+      continue;
+    }
+    const tempAssetId = createAssetId('font');
+    totalBytes += bytes.length;
+    const fontEntry = {
+      tempAssetId,
+      kind: 'font',
+      family: font.family,
+      weight: font.weight || '400',
+      style: font.style || 'normal',
+      unicodeRange: font.unicodeRange || '',
+      fileName: font.fileName || `${tempAssetId}.woff2`,
+      mimeType: font.mimeType,
+      byteSize: bytes.length,
+      sha256,
+      sourceUrl: font.url || '',
+      bytes,
+    };
+    fontByHash.set(sha256, fontEntry);
+    stagedFonts.push(fontEntry);
+    if (!importedFontFamilies.some((fam) => fam.toLowerCase() === font.family.toLowerCase())) {
+      importedFontFamilies.push(font.family);
+    }
+  }
+
+  return {
+    stagedAssets,
+    stagedFonts,
+    assetIdByUrl,
+    importedFontFamilies,
+    failedUrls,
+    diagnostics,
+    totalBytes,
+    stats: {
+      imagesStaged: stagedAssets.length,
+      svgAssetsStaged,
+      svgAssetsDeduplicated,
+      fontsStaged: stagedFonts.length,
+      importedFontFamilies,
+    },
+  };
+}
+
+/**
  * Analyze structural & layout differences between Desktop and Mobile captures deterministically.
  */
 export function analyzeResponsiveComparison(desktopCapture, mobileCapture) {
   if (!desktopCapture || !mobileCapture) {
+    const single = desktopCapture || mobileCapture;
+    const bp = single?.viewport?.responsiveMeta?.detectedBreakpoints || [];
     return {
       compared: false,
-      summary: 'Single viewport captured; responsive comparison requires both Desktop and Mobile captures.',
+      summary: single
+        ? `Single viewport captured (${single.viewport?.width || 0}×${single.viewport?.height || 0}${bp.length ? `, breakpoints: ${bp.join(', ')}` : ''}); responsive comparison requires both Desktop and Mobile captures.`
+        : 'Single viewport captured; responsive comparison requires both Desktop and Mobile captures.',
       differences: [],
     };
   }
@@ -1240,20 +1790,61 @@ export function analyzeResponsiveComparison(desktopCapture, mobileCapture) {
     });
   }
 
+  const desktopGrids = desktopNodes.filter((n) => String(n.styles?.display || '').includes('grid')).length;
+  const mobileGrids = mobileNodes.filter((n) => String(n.styles?.display || '').includes('grid')).length;
+  if (desktopGrids !== mobileGrids && (desktopGrids > 0 || mobileGrids > 0)) {
+    differences.push({
+      type: 'GRID_REFLOW',
+      message: `CSS Grid containers differ (${desktopGrids} on Desktop vs ${mobileGrids} on Mobile).`,
+    });
+  }
+
+  const dNav = desktopNodes.filter((n) => n.tag === 'NAV' || String(n.className || '').toLowerCase().includes('nav')).length;
+  const mNav = mobileNodes.filter((n) => n.tag === 'NAV' || String(n.className || '').toLowerCase().includes('nav')).length;
+  if (dNav !== mNav) {
+    differences.push({
+      type: 'NAV_SHIFT',
+      message: `Navigation structure changed (${dNav} nav region(s) on Desktop vs ${mNav} on Mobile).`,
+    });
+  }
+
+  const dAvgH1 = desktopNodes.find((n) => n.tag === 'H1')?.styles?.fontSize;
+  const mAvgH1 = mobileNodes.find((n) => n.tag === 'H1')?.styles?.fontSize;
+  if (dAvgH1 && mAvgH1 && dAvgH1 !== mAvgH1) {
+    differences.push({
+      type: 'TYPOGRAPHY_SHIFT',
+      message: `Primary H1 font size adapts from ${dAvgH1} (Desktop) to ${mAvgH1} (Mobile).`,
+    });
+  }
+
+  const breakpoints = Array.from(new Set([
+    ...(desktopCapture.viewport?.responsiveMeta?.detectedBreakpoints || []),
+    ...(mobileCapture.viewport?.responsiveMeta?.detectedBreakpoints || []),
+  ]));
+  if (breakpoints.length > 0) {
+    differences.push({
+      type: 'BREAKPOINTS_DETECTED',
+      message: `Detected active CSS breakpoints: ${breakpoints.join(', ')}.`,
+    });
+  }
+
   differences.push({
     type: 'LIMITATION_NOTE',
-    message: 'Responsive states are reconstructed as explicit Desktop and Mobile frame structures rather than dynamic CSS media-query runtime rules.',
+    message: 'HF Frame stores Desktop and Mobile as separate pages within one document; dynamic CSS media-query runtime resizing is not simulated.',
   });
 
   return {
     compared: true,
     desktopWidth: desktopCapture.viewport?.width || 1440,
     desktopHeight: desktopCapture.documentHeight || 900,
+    desktopDpr: desktopCapture.viewport?.deviceScaleFactor || 1,
     desktopNodeCount: desktopNodes.length,
     mobileWidth: mobileCapture.viewport?.width || 390,
     mobileHeight: mobileCapture.documentHeight || 844,
+    mobileDpr: mobileCapture.viewport?.deviceScaleFactor || 1,
     mobileNodeCount: mobileNodes.length,
-    summary: `Desktop (${desktopCapture.viewport?.width || 1440}px, ${desktopNodes.length} DOM nodes) vs Mobile (${mobileCapture.viewport?.width || 390}px, ${mobileNodes.length} DOM nodes).`,
+    detectedBreakpoints: breakpoints,
+    summary: `Desktop (${desktopCapture.viewport?.width || 1440}×${desktopCapture.viewport?.height || 900}, ${desktopNodes.length} DOM nodes) vs Mobile (${mobileCapture.viewport?.width || 390}×${mobileCapture.viewport?.height || 844}, ${mobileNodes.length} DOM nodes).`,
     differences,
   };
 }
@@ -1326,9 +1917,15 @@ export function reconstructWebToFrameDocument({
     shapeCount: 0,
   };
 
+  const desktopLabel = desktopCapture
+    ? `Desktop (${desktopCapture.viewport?.width || 1440}×${desktopCapture.viewport?.height || 900})`
+    : 'Desktop';
+  const mobileLabel = mobileCapture
+    ? `Mobile (${mobileCapture.viewport?.width || 390}×${mobileCapture.viewport?.height || 844})`
+    : 'Mobile';
   const captures = [
-    desktopCapture ? { key: 'desktop', name: 'Desktop (1440px)', capture: desktopCapture } : null,
-    mobileCapture ? { key: 'mobile', name: 'Mobile (390px)', capture: mobileCapture } : null,
+    desktopCapture ? { key: 'desktop', name: desktopLabel, capture: desktopCapture } : null,
+    mobileCapture ? { key: 'mobile', name: mobileLabel, capture: mobileCapture } : null,
   ].filter(Boolean);
 
   for (let i = 0; i < captures.length; i += 1) {

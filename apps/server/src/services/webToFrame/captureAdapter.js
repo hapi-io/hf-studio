@@ -10,6 +10,7 @@
 
 import {
   DIAGNOSTIC_CATEGORIES,
+  stageValidatedPackageAssets,
   validateCapturePackage,
 } from '../../../../../packages/editor-core/src/webToFrame/index.js';
 import { AppHttpError, generateEntityId } from '../../security/crypto.js';
@@ -33,13 +34,20 @@ function deriveTitle(normalizedPackage) {
 
 function normalizeViewportForReconstructor(vp, defaultSourceUrl, isMobile) {
   if (!vp) return null;
+  const labelPrefix = isMobile ? 'Mobile' : 'Desktop';
   return {
     viewport: {
       id: isMobile ? 'mobile' : 'desktop',
+      label: `${labelPrefix} (${vp.width}×${vp.height})`,
       width: vp.width,
       height: vp.height,
       deviceScaleFactor: vp.deviceScaleFactor || (isMobile ? 2 : 1),
       mobile: Boolean(isMobile),
+      captureMode: vp.captureMode || (isMobile ? 'mobile' : 'desktop'),
+      scrollX: Number.isFinite(Number(vp.scrollX)) ? Number(vp.scrollX) : 0,
+      scrollY: Number.isFinite(Number(vp.scrollY)) ? Number(vp.scrollY) : 0,
+      documentWidth: Number.isFinite(Number(vp.documentWidth)) ? Number(vp.documentWidth) : vp.width,
+      responsiveMeta: vp.responsiveMeta || null,
     },
     finalUrl: vp.finalUrl || defaultSourceUrl,
     pageTitle: vp.pageTitle || '',
@@ -90,62 +98,24 @@ export async function adaptValidatedCapturePackage(rawPackage, { requireIntegrit
     mobile: normalizeViewportForReconstructor(pkg.viewports.mobile, pkg.sourceUrl, true),
   };
 
-  const stagedAssets = [];
-  const stagedFonts = [];
-  const assetIdByUrl = new Map();
-  let totalBytes = 0;
+  const staged = await stageValidatedPackageAssets({
+    normalizedPackage: pkg,
+    decodedAssets: validation.decodedAssets,
+    decodedFonts: validation.decodedFonts,
+    createAssetId: (prefix) => generateEntityId(prefix === 'font' ? 'wtff' : 'wtfa'),
+  });
 
-  for (const asset of validation.decodedAssets) {
-    const tempAssetId = generateEntityId('wtfa');
-    const buffer = Buffer.from(asset.bytes);
-    totalBytes += buffer.length;
-    const entry = {
-      tempAssetId,
-      kind: 'image',
-      fileName: asset.fileName,
-      mimeType: asset.mimeType,
-      byteSize: buffer.length,
-      width: asset.width,
-      height: asset.height,
-      sha256: asset.sha256,
-      sourceUrl: asset.url,
-      buffer,
-    };
-    stagedAssets.push(entry);
-    if (asset.url) {
-      assetIdByUrl.set(asset.url, {
-        assetId: tempAssetId,
-        fileName: asset.fileName,
-        mimeType: asset.mimeType,
-        width: asset.width,
-        height: asset.height,
-      });
-    }
-  }
-
-  const importedFontFamilies = [];
-  for (const font of validation.decodedFonts) {
-    const tempAssetId = generateEntityId('wtff');
-    const buffer = Buffer.from(font.bytes);
-    totalBytes += buffer.length;
-    stagedFonts.push({
-      tempAssetId,
-      kind: 'font',
-      family: font.family,
-      weight: font.weight || '400',
-      style: font.style || 'normal',
-      unicodeRange: font.unicodeRange || '',
-      fileName: font.fileName,
-      mimeType: font.mimeType,
-      byteSize: buffer.length,
-      sha256: font.sha256,
-      sourceUrl: font.url,
-      buffer,
-    });
-    if (!importedFontFamilies.some((fam) => fam.toLowerCase() === font.family.toLowerCase())) {
-      importedFontFamilies.push(font.family);
-    }
-  }
+  const stagedAssets = staged.stagedAssets.map((a) => ({
+    ...a,
+    buffer: Buffer.from(a.bytes),
+  }));
+  const stagedFonts = staged.stagedFonts.map((f) => ({
+    ...f,
+    buffer: Buffer.from(f.bytes),
+  }));
+  const assetIdByUrl = staged.assetIdByUrl;
+  const importedFontFamilies = staged.importedFontFamilies;
+  const totalBytes = staged.totalBytes;
 
   const diagnostics = [];
   for (const d of pkg.diagnostics || []) {
@@ -164,6 +134,9 @@ export async function adaptValidatedCapturePackage(rawPackage, { requireIntegrit
       group: 'Validation',
     });
   }
+  for (const d of staged.diagnostics || []) {
+    diagnostics.push(d);
+  }
   for (const iframe of pkg.iframePlaceholders || []) {
     diagnostics.push({
       category: DIAGNOSTIC_CATEGORIES.UNSUPPORTED,
@@ -181,6 +154,8 @@ export async function adaptValidatedCapturePackage(rawPackage, { requireIntegrit
     integrityVerified: Boolean(validation.integrity?.verified),
     payloadSha256: validation.integrity?.payloadSha256 || null,
     assetsImported: stagedAssets.length,
+    svgAssetsStaged: staged.stats.svgAssetsStaged,
+    svgAssetsDeduplicated: staged.stats.svgAssetsDeduplicated,
     fontsImported: stagedFonts.length,
     iframePlaceholders: (pkg.iframePlaceholders || []).length,
     totalBinaryBytes: totalBytes,
@@ -198,7 +173,7 @@ export async function adaptValidatedCapturePackage(rawPackage, { requireIntegrit
     stagedFonts,
     assetIdByUrl,
     importedFontFamilies,
-    failedUrls: new Set(),
+    failedUrls: staged.failedUrls,
     diagnostics,
     stats,
     totalBytes,

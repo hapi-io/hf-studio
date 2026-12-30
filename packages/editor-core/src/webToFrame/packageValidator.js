@@ -419,9 +419,54 @@ function validateViewport(vpKey, vp, errors, warnings, limits) {
       idAttr: typeof n.idAttr === 'string' ? n.idAttr.slice(0, 120) : '',
       className: typeof n.className === 'string' ? n.className.slice(0, 320) : '',
       alt: typeof n.alt === 'string' ? n.alt.slice(0, 320) : '',
+      ...(typeof n.ariaLabel === 'string' && n.ariaLabel.trim()
+        ? { ariaLabel: n.ariaLabel.trim().slice(0, 160) }
+        : {}),
+      ...(n.pseudoRole === 'before' || n.pseudoRole === 'after'
+        ? { pseudoRole: n.pseudoRole }
+        : {}),
       imageUrl: (typeof n.imageUrl === 'string' && isSafeHttpUrl(n.imageUrl, { allowDataImage: true })) ? n.imageUrl : '',
       imageCandidates,
       ...(typeof n.svgKey === 'string' && SAFE_NODE_ID_RE.test(n.svgKey) ? { svgKey: n.svgKey } : {}),
+      ...(n.svgMeta && typeof n.svgMeta === 'object' && !Array.isArray(n.svgMeta)
+        ? {
+          svgMeta: {
+            kind: typeof n.svgMeta.kind === 'string' ? n.svgMeta.kind.slice(0, 40) : 'inline-svg',
+            viewBox: typeof n.svgMeta.viewBox === 'string' ? n.svgMeta.viewBox.slice(0, 80) : '',
+            preserveAspectRatio: typeof n.svgMeta.preserveAspectRatio === 'string' ? n.svgMeta.preserveAspectRatio.slice(0, 60) : '',
+            resolvedColor: typeof n.svgMeta.resolvedColor === 'string' ? n.svgMeta.resolvedColor.slice(0, 64) : '',
+            label: typeof n.svgMeta.label === 'string' ? n.svgMeta.label.slice(0, 120) : '',
+            extractionStatus: typeof n.svgMeta.extractionStatus === 'string' ? n.svgMeta.extractionStatus.slice(0, 40) : 'vector-svg',
+            reason: typeof n.svgMeta.reason === 'string' ? n.svgMeta.reason.slice(0, 200) : '',
+          },
+        }
+        : {}),
+      ...(n.iconFont && typeof n.iconFont === 'object' && !Array.isArray(n.iconFont) && typeof n.iconFont.glyph === 'string'
+        ? {
+          iconFont: {
+            family: typeof n.iconFont.family === 'string' ? n.iconFont.family.slice(0, 80) : '',
+            glyph: n.iconFont.glyph.slice(0, 8),
+            codePoint: typeof n.iconFont.codePoint === 'string' ? n.iconFont.codePoint.slice(0, 24) : '',
+            color: typeof n.iconFont.color === 'string' ? n.iconFont.color.slice(0, 64) : '',
+            size: Number.isFinite(Number(n.iconFont.size)) ? Math.max(4, Math.min(240, Number(n.iconFont.size))) : 16,
+            weight: typeof n.iconFont.weight === 'string' ? n.iconFont.weight.slice(0, 16) : '400',
+            style: n.iconFont.style === 'italic' ? 'italic' : 'normal',
+            pseudo: n.iconFont.pseudo === 'after' ? 'after' : 'before',
+          },
+        }
+        : {}),
+      ...(n.maskIcon && typeof n.maskIcon === 'object' && !Array.isArray(n.maskIcon)
+        ? {
+          maskIcon: {
+            ...(typeof n.maskIcon.svgKey === 'string' && SAFE_NODE_ID_RE.test(n.maskIcon.svgKey) ? { svgKey: n.maskIcon.svgKey } : {}),
+            ...(typeof n.maskIcon.imageUrl === 'string' && isSafeHttpUrl(n.maskIcon.imageUrl, { allowDataImage: true }) ? { imageUrl: n.maskIcon.imageUrl } : {}),
+            color: typeof n.maskIcon.color === 'string' ? n.maskIcon.color.slice(0, 64) : '',
+            size: typeof n.maskIcon.size === 'string' ? n.maskIcon.size.slice(0, 64) : 'contain',
+            position: typeof n.maskIcon.position === 'string' ? n.maskIcon.position.slice(0, 64) : 'center',
+            repeat: typeof n.maskIcon.repeat === 'string' ? n.maskIcon.repeat.slice(0, 32) : 'no-repeat',
+          },
+        }
+        : {}),
       zIndexNumeric: Number.isFinite(Number(n.zIndexNumeric)) ? Number(n.zIndexNumeric) : 0,
       rect: {
         x: Math.round(Number(rect.x) * 100) / 100,
@@ -490,14 +535,46 @@ function validateViewport(vpKey, vp, errors, warnings, limits) {
       markup: sanitized.svgText,
       width: Number.isFinite(Number(svgItem.width)) ? Math.max(0, Number(svgItem.width)) : 0,
       height: Number.isFinite(Number(svgItem.height)) ? Math.max(0, Number(svgItem.height)) : 0,
+      ...(typeof svgItem.name === 'string' && svgItem.name.trim() ? { name: svgItem.name.trim().slice(0, 120) } : {}),
+      ...(typeof svgItem.kind === 'string' ? { kind: svgItem.kind.slice(0, 40) } : {}),
+      ...(typeof svgItem.viewBox === 'string' ? { viewBox: svgItem.viewBox.slice(0, 80) } : {}),
+      ...(typeof svgItem.resolvedColor === 'string' ? { resolvedColor: svgItem.resolvedColor.slice(0, 64) } : {}),
     });
   }
+
+  const rawCaptureMode = String(vp.captureMode || '').trim().toLowerCase();
+  const captureMode = (rawCaptureMode === 'desktop' || rawCaptureMode === 'mobile' || rawCaptureMode === 'auto')
+    ? rawCaptureMode
+    : (vpKey === 'mobile' ? 'mobile' : 'desktop');
+  const rawResp = vp.responsiveMeta && typeof vp.responsiveMeta === 'object' && !Array.isArray(vp.responsiveMeta)
+    ? vp.responsiveMeta
+    : null;
+  const responsiveMeta = rawResp
+    ? {
+      hasViewportMeta: Boolean(rawResp.hasViewportMeta),
+      detectedBreakpoints: Array.isArray(rawResp.detectedBreakpoints)
+        ? rawResp.detectedBreakpoints.filter((b) => typeof b === 'string' || typeof b === 'number').map((b) => String(b).slice(0, 40)).slice(0, 20)
+        : [],
+      emulatedByExtension: false,
+      orientation: rawResp.orientation === 'landscape' ? 'landscape' : 'portrait',
+    }
+    : {
+      hasViewportMeta: false,
+      detectedBreakpoints: [],
+      emulatedByExtension: false,
+      orientation: width >= height ? 'landscape' : 'portrait',
+    };
 
   return {
     width: Math.round(width),
     height: Math.round(height),
     deviceScaleFactor: Number.isFinite(Number(vp.deviceScaleFactor)) ? Math.max(1, Math.min(4, Number(vp.deviceScaleFactor))) : 1,
     mobile: Boolean(vp.mobile ?? vpKey === 'mobile'),
+    captureMode,
+    scrollX: Number.isFinite(Number(vp.scrollX)) ? Math.max(0, Math.round(Number(vp.scrollX))) : 0,
+    scrollY: Number.isFinite(Number(vp.scrollY)) ? Math.max(0, Math.round(Number(vp.scrollY))) : 0,
+    documentWidth: Number.isFinite(Number(vp.documentWidth)) ? Math.max(Math.round(width), Math.round(Number(vp.documentWidth))) : Math.round(width),
+    responsiveMeta,
     finalUrl: String(vp.finalUrl || ''),
     pageTitle: String(vp.pageTitle || '').slice(0, limits.MAX_TITLE_LENGTH),
     pageBackgroundColor: typeof vp.pageBackgroundColor === 'string' ? vp.pageBackgroundColor.slice(0, 64) : 'rgb(255, 255, 255)',

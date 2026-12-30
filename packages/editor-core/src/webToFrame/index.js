@@ -7,13 +7,18 @@ export {
 } from './constants.js';
 
 export {
+  extractBorderSides,
   extractCssBackgroundUrls,
+  extractCssMaskUrls,
   extractPrimaryBorder,
   mapCssFontFamily,
   normalizeCssFontWeight,
+  parseCssBorderStyleDashPattern,
   parseCssBoxShadows,
   parseCssColor,
   parseCssLinearGradient,
+  parseCssRadialGradients,
+  parseCssTransform2D,
   parseCssUniformBorderRadius,
   parsePx,
   rgbTupleToHex,
@@ -23,6 +28,7 @@ export {
   analyzeResponsiveComparison,
   placeWebToFrameNodes,
   reconstructWebToFrameDocument,
+  stageValidatedPackageAssets,
 } from './layoutReconstructor.js';
 
 export {

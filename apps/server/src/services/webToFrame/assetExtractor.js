@@ -467,11 +467,13 @@ export async function extractAndStageAssets({
     const basePageUrl = vpCapture.finalUrl || sourceUrl || '';
 
     for (const svgItem of vpCapture.svgPayloads || []) {
-      if (!svgItem?.key || !svgItem?.svgText || assetIdByUrl.has(svgItem.key)) continue;
+      const svgKey = svgItem?.key || svgItem?.svgKey;
+      const svgMarkup = svgItem?.svgText || svgItem?.markup;
+      if (!svgKey || !svgMarkup || assetIdByUrl.has(svgKey)) continue;
       tryRegisterAsset({
-        sourceKey: svgItem.key,
-        buffer: Buffer.from(svgItem.svgText, 'utf8'),
-        fileNameHint: svgItem.name || 'inline-graphic.svg',
+        sourceKey: svgKey,
+        buffer: Buffer.from(svgMarkup, 'utf8'),
+        fileNameHint: svgItem.name || `${svgKey}.svg`,
         declaredMime: 'image/svg+xml',
       });
     }

@@ -23,14 +23,13 @@
         <button type="button" class="wtf-seg-btn" data-wtf-view-vp="mobile">Mobile</button>
       </div>
 
-      <div class="wtf-segmented" role="group" aria-label="Compare mode">
-        <button type="button" class="wtf-seg-btn is-active" data-wtf-compare-mode="split">Side-by-Side</button>
-        <button type="button" class="wtf-seg-btn" data-wtf-compare-mode="reconstructed">Native Frame</button>
-        <button type="button" class="wtf-seg-btn" data-wtf-compare-mode="reference">Reference</button>
-      </div>
+      <button type="button" class="wtf-add-vp-btn" data-wtf-add-vp>Add Viewport (.hf-capture.json)</button>
+      <input type="file" accept=".json,application/json" data-wtf-add-vp-input hidden />
 
       <div class="wtf-stats-strip" aria-label="Extraction statistics">
         <span class="wtf-stat-item"><strong data-wtf-stat-nodes>0</strong> Nodes</span>
+        <span class="wtf-stat-item"><strong data-wtf-stat-svgs>0</strong> SVGs</span>
+        <span class="wtf-stat-item"><strong data-wtf-stat-fonts>0</strong> Fonts</span>
         <span class="wtf-stat-item"><strong data-wtf-stat-assets>0</strong> Assets</span>
         <span class="wtf-stat-item"><strong data-wtf-stat-text>0</strong> Text</span>
         <span class="wtf-stat-item"><strong data-wtf-stat-images>0</strong> Images</span>
@@ -38,21 +37,19 @@
     </div>
 
     <div class="wtf-modal-body">
-      <div class="wtf-visual-workspace" data-wtf-visual-workspace data-compare-mode="split">
-        <section class="wtf-pane wtf-pane-reference" aria-label="Reference screenshot">
+      <div class="wtf-visual-workspace">
+        <section class="wtf-pane wtf-pane-reconstructed" aria-label="Reconstructed HF Frame">
           <div class="wtf-pane-head">
-            <span>Reference Capture</span>
-            <span class="wtf-pane-meta" data-wtf-ref-meta></span>
-          </div>
-          <div class="wtf-pane-scroll">
-            <img class="wtf-ref-img" data-wtf-ref-img alt="Website reference screenshot" />
-          </div>
-        </section>
-
-        <section class="wtf-pane wtf-pane-reconstructed" aria-label="Reconstructed native HF Frame">
-          <div class="wtf-pane-head">
-            <span>Reconstructed HF Frame (Native Canvas)</span>
-            <span class="wtf-pane-meta" data-wtf-canvas-meta></span>
+            <span>Reconstructed HF Frame</span>
+            <div class="wtf-pane-head-right">
+              <span class="wtf-pane-meta" data-wtf-canvas-meta></span>
+              <div class="wtf-zoom-controls" role="group" aria-label="Preview zoom controls">
+                <button type="button" class="wtf-zoom-btn" data-wtf-zoom="out" aria-label="Zoom out">&minus;</button>
+                <button type="button" class="wtf-zoom-btn is-active" data-wtf-zoom="fit">Fit</button>
+                <button type="button" class="wtf-zoom-btn" data-wtf-zoom="100">100%</button>
+                <button type="button" class="wtf-zoom-btn" data-wtf-zoom="in" aria-label="Zoom in">+</button>
+              </div>
+            </div>
           </div>
           <div class="wtf-canvas-wrap" data-wtf-canvas-wrap>
             <canvas class="wtf-preview-canvas" data-wtf-preview-canvas></canvas>

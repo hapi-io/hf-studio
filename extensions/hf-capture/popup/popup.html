@@ -19,7 +19,22 @@
     <section class="hfc-card">
       <span class="hfc-label">Active Tab</span>
       <p class="hfc-url" id="active-tab-url">Reading active tab...</p>
+      <p class="hfc-status" id="viewport-readout">Reading actual viewport...</p>
       <div class="hfc-warning" id="sensitive-warning" role="alert" hidden></div>
+    </section>
+
+    <section class="hfc-card">
+      <span class="hfc-label">Capture Mode</span>
+      <div class="hfc-mode-group" role="radiogroup" aria-label="Capture viewport mode">
+        <button type="button" class="hfc-mode-btn is-active" data-mode="desktop" aria-checked="true" role="radio">Desktop</button>
+        <button type="button" class="hfc-mode-btn" data-mode="mobile" aria-checked="false" role="radio">Mobile</button>
+      </div>
+      <p class="hfc-hint" id="mode-hint">Captures actual browser viewport dimensions (no device emulation). Resize or enable DevTools Device Mode before capturing Mobile.</p>
+      <div class="hfc-captured-slots" id="captured-slots" hidden>
+        <span class="hfc-slot" id="slot-desktop">Desktop: —</span>
+        <span class="hfc-slot" id="slot-mobile">Mobile: —</span>
+        <button type="button" class="hfc-link-btn" id="clear-slots-btn">Clear</button>
+      </div>
     </section>
 
     <section class="hfc-card">
@@ -32,7 +47,7 @@
     </section>
 
     <section class="hfc-actions">
-      <button id="capture-btn" class="hfc-btn hfc-btn-primary" type="button">Capture Active Page</button>
+      <button id="capture-btn" class="hfc-btn hfc-btn-primary" type="button">Capture Desktop Viewport</button>
     </section>
 
     <section class="hfc-card" id="review-section" hidden>
@@ -41,8 +56,10 @@
         <span class="hfc-badge">SHA-256 Ready</span>
       </div>
       <p class="hfc-page-title" id="review-title"></p>
-      <dl class="hfc-metrics">
+      <dl class="hfc-metrics hfc-metrics-3">
         <div><dt>Nodes</dt><dd id="metric-nodes">0</dd></div>
+        <div><dt>SVGs</dt><dd id="metric-svgs">0</dd></div>
+        <div><dt>Fonts</dt><dd id="metric-fonts">0</dd></div>
         <div><dt>Images</dt><dd id="metric-assets">0</dd></div>
         <div><dt>Iframes</dt><dd id="metric-iframes">0</dd></div>
         <div><dt>Size</dt><dd id="metric-size">0 KB</dd></div>

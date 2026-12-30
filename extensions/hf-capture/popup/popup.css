@@ -191,11 +191,77 @@ body {
   font-size: 12px;
 }
 
+.hfc-mode-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.hfc-mode-btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.hfc-mode-btn.is-active {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: var(--accent);
+  color: #dbeafe;
+}
+
+.hfc-hint {
+  margin: 0;
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.hfc-captured-slots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+
+.hfc-slot {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  background: var(--bg);
+}
+
+.hfc-slot.is-ready {
+  color: var(--ok);
+  border-color: rgba(134, 239, 172, 0.35);
+}
+
+.hfc-link-btn {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  color: #93c5fd;
+  font-size: 10px;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
 .hfc-metrics {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
   margin: 0;
+}
+
+.hfc-metrics-3 {
+  grid-template-columns: repeat(3, 1fr);
 }
 
 .hfc-metrics div {

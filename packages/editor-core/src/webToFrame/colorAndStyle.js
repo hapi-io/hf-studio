@@ -1,7 +1,7 @@
 import { FONT_FAMILIES, FONT_WEIGHTS, GENERIC_CSS_FONT_FAMILIES } from '../../../text-engine/src/constants.js';
 import { doesFontDescriptorMatch } from '../../../text-engine/src/missingFonts.js';
 import { isSafeCustomFontFamily } from '../../../text-engine/src/textRuns.js';
-import { createLinearGradientFill, normalizeHex } from '../../../graphics-engine/src/fills.js';
+import { createLinearGradientFill, createRadialGradientFill, normalizeHex } from '../../../graphics-engine/src/fills.js';
 
 const NAMED_COLORS = Object.freeze({
   black: [0, 0, 0, 1],
@@ -189,7 +189,61 @@ export function parseCssColor(rawColor) {
     };
   }
 
+  // oklab(L a b / alpha) modern CSS Color 4 computed style
+  const oklabMatch = /^oklab\(\s*([0-9.]+%?)\s+(-?[0-9.]+%?)\s+(-?[0-9.]+%?)(?:\s*\/\s*([0-9.]+%?))?\s*\)$/.exec(s);
+  if (oklabMatch) {
+    const parseL = (tok) => (tok.endsWith('%') ? parseFloat(tok) / 100 : parseFloat(tok));
+    const parseAB = (tok) => (tok.endsWith('%') ? (parseFloat(tok) / 100) * 0.4 : parseFloat(tok));
+    const L = parseL(oklabMatch[1]);
+    const aCh = parseAB(oklabMatch[2]);
+    const bCh = parseAB(oklabMatch[3]);
+    let alpha = 1;
+    if (oklabMatch[4] !== undefined) {
+      alpha = oklabMatch[4].endsWith('%') ? parseFloat(oklabMatch[4]) / 100 : parseFloat(oklabMatch[4]);
+    }
+    if ([L, aCh, bCh, alpha].every(Number.isFinite)) {
+      const [r, g, b] = oklabToSrgb255(L, aCh, bCh);
+      const opacity = clamp(Math.round(alpha * 1000) / 1000, 0, 1);
+      return { color: rgbTupleToHex(r, g, b), opacity, isTransparent: opacity <= 0.001 };
+    }
+  }
+
+  // oklch(L C H / alpha) modern CSS Color 4 / Tailwind v4 computed style
+  const oklchMatch = /^oklch\(\s*([0-9.]+%?)\s+([0-9.]+%?)\s+(-?[0-9.]+(?:deg|rad|grad|turn)?|none)(?:\s*\/\s*([0-9.]+%?))?\s*\)$/.exec(s);
+  if (oklchMatch) {
+    const L = oklchMatch[1].endsWith('%') ? parseFloat(oklchMatch[1]) / 100 : parseFloat(oklchMatch[1]);
+    const C = oklchMatch[2].endsWith('%') ? (parseFloat(oklchMatch[2]) / 100) * 0.4 : parseFloat(oklchMatch[2]);
+    const Hdeg = oklchMatch[3] === 'none' ? 0 : (parseCssAngleDeg(oklchMatch[3]) ?? parseFloat(oklchMatch[3]));
+    let alpha = 1;
+    if (oklchMatch[4] !== undefined) {
+      alpha = oklchMatch[4].endsWith('%') ? parseFloat(oklchMatch[4]) / 100 : parseFloat(oklchMatch[4]);
+    }
+    if ([L, C, Hdeg, alpha].every(Number.isFinite)) {
+      const hRad = (Hdeg * Math.PI) / 180;
+      const [r, g, b] = oklabToSrgb255(L, C * Math.cos(hRad), C * Math.sin(hRad));
+      const opacity = clamp(Math.round(alpha * 1000) / 1000, 0, 1);
+      return { color: rgbTupleToHex(r, g, b), opacity, isTransparent: opacity <= 0.001 };
+    }
+  }
+
   return null;
+}
+
+function oklabToSrgb255(L, a, b) {
+  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+  const l = l_ * l_ * l_;
+  const m = m_ * m_ * m_;
+  const s = s_ * s_ * s_;
+  const rLin = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+  const gLin = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+  const bLin = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+  const toSrgb = (c) => {
+    const v = clamp(c, 0, 1);
+    return (v <= 0.0031308 ? 12.92 * v : 1.055 * (v ** (1 / 2.4)) - 0.055) * 255;
+  };
+  return [toSrgb(rLin), toSrgb(gLin), toSrgb(bLin)];
 }
 
 export function parsePx(raw, fallback = 0) {
@@ -472,6 +526,163 @@ export function extractCssBackgroundUrls(rawBackgroundImage) {
     if (candidate) urls.push(candidate);
   }
   return urls;
+}
+
+/**
+ * Extract URLs from CSS `mask-image` / `-webkit-mask-image` computed strings.
+ */
+export function extractCssMaskUrls(rawMaskImage) {
+  return extractCssBackgroundUrls(rawMaskImage);
+}
+
+/**
+ * Parse a single CSS `radial-gradient(...)` expression into an HF Frame `GRADIENT_RADIAL` fill.
+ */
+function parseSingleRadialGradientExpr(expr) {
+  const lower = expr.toLowerCase();
+  if (!lower.startsWith('radial-gradient(')) return null;
+  const openIdx = expr.indexOf('(');
+  const closeIdx = expr.lastIndexOf(')');
+  if (openIdx === -1 || closeIdx <= openIdx) return null;
+
+  const inner = expr.slice(openIdx + 1, closeIdx).trim();
+  const args = splitTopLevelCommas(inner);
+  if (args.length < 2) return null;
+
+  let centerX = 0.5;
+  let centerY = 0.5;
+  let radius = 0.5;
+  let stopStartIndex = 0;
+
+  const first = args[0].toLowerCase().trim();
+  const looksLikePrelude = /\b(circle|ellipse|closest-|farthest-|at\s+)\b/.test(first) && !parseCssColor(splitStopTokens(args[0])[0]);
+  if (looksLikePrelude) {
+    stopStartIndex = 1;
+    const atMatch = /\bat\s+([^\s]+)(?:\s+([^\s]+))?/.exec(first);
+    if (atMatch) {
+      const parseCoord = (tok, fallback) => {
+        if (tok === 'left' || tok === 'top') return 0;
+        if (tok === 'right' || tok === 'bottom') return 1;
+        if (tok === 'center') return 0.5;
+        if (tok && tok.endsWith('%')) {
+          const n = parseFloat(tok);
+          return Number.isFinite(n) ? clamp(n / 100, -0.5, 1.5) : fallback;
+        }
+        return fallback;
+      };
+      centerX = parseCoord(atMatch[1], 0.5);
+      centerY = parseCoord(atMatch[2] || 'center', 0.5);
+    }
+    if (first.includes('farthest-corner')) radius = 0.72;
+    else if (first.includes('closest-side')) radius = 0.5;
+    else if (first.includes('farthest-side')) radius = 0.65;
+  }
+
+  const rawStops = args.slice(stopStartIndex);
+  if (rawStops.length < 2) return null;
+  const stops = [];
+  for (let i = 0; i < rawStops.length; i += 1) {
+    const parts = splitStopTokens(rawStops[i]);
+    if (parts.length === 0) continue;
+    const parsedColor = parseCssColor(parts[0]);
+    if (!parsedColor) continue;
+    let pos = null;
+    if (parts[1]) {
+      pos = parseGradientStopPos(parts[1], 100);
+    }
+    stops.push({ position: pos, color: parsedColor.color, opacity: parsedColor.opacity });
+  }
+  if (stops.length < 2) return null;
+  if (stops[0].position === null) stops[0].position = 0;
+  if (stops[stops.length - 1].position === null) stops[stops.length - 1].position = 1;
+  for (let i = 1; i < stops.length - 1; i += 1) {
+    if (stops[i].position === null) {
+      stops[i].position = stops[i - 1].position + ((stops[stops.length - 1].position - stops[i - 1].position) / (stops.length - i));
+    }
+  }
+  return createRadialGradientFill({
+    center: { x: centerX, y: centerY },
+    radius,
+    stops: stops.map((st) => ({
+      position: clamp(Math.round(st.position * 10000) / 10000, 0, 1),
+      color: st.color,
+      opacity: st.opacity,
+    })),
+    opacity: 1,
+    visible: true,
+  });
+}
+
+/**
+ * Parse all CSS `radial-gradient(...)` layers from `background-image` (bottom-to-top painter order).
+ */
+export function parseCssRadialGradients(rawBackgroundImage) {
+  if (typeof rawBackgroundImage !== 'string' || !rawBackgroundImage || rawBackgroundImage === 'none') {
+    return { fills: [], hasUnsupported: false };
+  }
+  const layers = splitTopLevelCommas(rawBackgroundImage);
+  const fills = [];
+  let hasUnsupported = false;
+  for (let i = layers.length - 1; i >= 0; i -= 1) {
+    const layer = layers[i].trim();
+    const lower = layer.toLowerCase();
+    if (lower.startsWith('radial-gradient(')) {
+      const fill = parseSingleRadialGradientExpr(layer);
+      if (fill) fills.push(fill);
+      else hasUnsupported = true;
+    } else if (lower.startsWith('conic-gradient(') || lower.startsWith('repeating-radial-gradient(') || lower.startsWith('repeating-conic-gradient(')) {
+      hasUnsupported = true;
+    }
+  }
+  return { fills, hasUnsupported };
+}
+
+/**
+ * Parse computed CSS `transform` (`matrix(a,b,c,d,tx,ty)` or `rotate(deg)`) into rotation degrees.
+ */
+export function parseCssTransform2D(rawTransform) {
+  if (typeof rawTransform !== 'string') return { rotateDeg: 0, hasScale: false, hasSkew: false };
+  const s = rawTransform.trim();
+  if (!s || s === 'none') return { rotateDeg: 0, hasScale: false, hasSkew: false };
+
+  const matrixMatch = /^matrix\(\s*([-\d.e+]+)\s*,\s*([-\d.e+]+)\s*,\s*([-\d.e+]+)\s*,\s*([-\d.e+]+)\s*,\s*([-\d.e+]+)\s*,\s*([-\d.e+]+)\s*\)$/i.exec(s);
+  if (matrixMatch) {
+    const a = parseFloat(matrixMatch[1]);
+    const b = parseFloat(matrixMatch[2]);
+    const c = parseFloat(matrixMatch[3]);
+    const d = parseFloat(matrixMatch[4]);
+    if ([a, b, c, d].every(Number.isFinite)) {
+      const rotateDeg = Math.round(((Math.atan2(b, a) * 180) / Math.PI) * 100) / 100;
+      const scaleX = Math.hypot(a, b);
+      const scaleY = Math.hypot(c, d);
+      const skew = Math.abs(a * c + b * d) > 0.01;
+      return {
+        rotateDeg: Math.abs(rotateDeg) < 0.05 ? 0 : rotateDeg,
+        hasScale: Math.abs(scaleX - 1) > 0.02 || Math.abs(scaleY - 1) > 0.02,
+        hasSkew: skew,
+      };
+    }
+  }
+
+  const rotMatch = /rotate\(\s*([-0-9.]+(?:deg|rad|grad|turn))\s*\)/i.exec(s);
+  if (rotMatch) {
+    const deg = parseCssAngleDeg(rotMatch[1]) || 0;
+    return {
+      rotateDeg: Math.abs(deg) < 0.05 ? 0 : Math.round(deg * 100) / 100,
+      hasScale: /\bscale\s*\(/i.test(s),
+      hasSkew: /\bskew\s*\(/i.test(s),
+    };
+  }
+
+  return { rotateDeg: 0, hasScale: /\bscale\s*\(/i.test(s), hasSkew: /\bskew\s*\(/i.test(s) };
+}
+
+export function parseCssBorderStyleDashPattern(borderStyle, width = 1) {
+  const w = Math.max(1, Number(width) || 1);
+  const st = String(borderStyle || 'solid').toLowerCase();
+  if (st === 'dashed') return [Math.round(Math.max(4, w * 3)), Math.round(Math.max(3, w * 2))];
+  if (st === 'dotted') return [Math.round(w), Math.round(Math.max(2, w * 1.6))];
+  return undefined;
 }
 
 /**
@@ -810,30 +1021,70 @@ export function parseCssUniformBorderRadius(style, width, height) {
   const isUniform = Math.max(tl, tr, br, bl) - Math.min(tl, tr, br, bl) <= 1;
   return {
     cornerRadius: Math.round(clamp(avg, 0, maxAllowed) * 100) / 100,
+    cornerRadii: {
+      tl: Math.round(clamp(tl, 0, maxAllowed) * 100) / 100,
+      tr: Math.round(clamp(tr, 0, maxAllowed) * 100) / 100,
+      br: Math.round(clamp(br, 0, maxAllowed) * 100) / 100,
+      bl: Math.round(clamp(bl, 0, maxAllowed) * 100) / 100,
+    },
     isCircleCandidate: avg > 0 && Math.abs(width - height) <= 1 && Math.min(tl, tr, br, bl) >= maxAllowed - 0.5,
     approximatedNonUniform: !isUniform && avg > 0,
   };
 }
 
-export function extractPrimaryBorder(style) {
-  const sides = [
-    { width: parsePx(style?.borderTopWidth, 0), style: style?.borderTopStyle, color: style?.borderTopColor },
-    { width: parsePx(style?.borderRightWidth, 0), style: style?.borderRightStyle, color: style?.borderRightColor },
-    { width: parsePx(style?.borderBottomWidth, 0), style: style?.borderBottomStyle, color: style?.borderBottomColor },
-    { width: parsePx(style?.borderLeftWidth, 0), style: style?.borderLeftStyle, color: style?.borderLeftColor },
-  ].filter((s) => s.width > 0 && s.style && s.style !== 'none' && s.style !== 'hidden');
-
-  if (sides.length === 0) return null;
-
-  const firstColor = parseCssColor(sides[0].color);
-  if (!firstColor || firstColor.isTransparent) return null;
-
+/**
+ * Extract all active border sides (`top`, `right`, `bottom`, `left`) so single-side borders
+ * (e.g., header `border-bottom`) are rendered on their actual edge rather than all 4 sides.
+ */
+export function extractBorderSides(style) {
+  const raw = [
+    { side: 'top', width: parsePx(style?.borderTopWidth, 0), style: style?.borderTopStyle, color: style?.borderTopColor },
+    { side: 'right', width: parsePx(style?.borderRightWidth, 0), style: style?.borderRightStyle, color: style?.borderRightColor },
+    { side: 'bottom', width: parsePx(style?.borderBottomWidth, 0), style: style?.borderBottomStyle, color: style?.borderBottomColor },
+    { side: 'left', width: parsePx(style?.borderLeftWidth, 0), style: style?.borderLeftStyle, color: style?.borderLeftColor },
+  ];
+  const active = [];
+  for (const s of raw) {
+    if (s.width <= 0 || !s.style || s.style === 'none' || s.style === 'hidden') continue;
+    const parsed = parseCssColor(s.color);
+    if (!parsed || parsed.isTransparent) continue;
+    active.push({
+      side: s.side,
+      width: Math.max(0.5, Math.min(64, Math.round(s.width * 100) / 100)),
+      color: parsed.color,
+      opacity: parsed.opacity,
+      borderStyle: String(s.style).toLowerCase(),
+      dashPattern: parseCssBorderStyleDashPattern(s.style, s.width),
+    });
+  }
+  const isUniformAllSides = active.length === 4 && active.every((s) => (
+    Math.abs(s.width - active[0].width) <= 0.25
+    && s.color === active[0].color
+    && Math.abs(s.opacity - active[0].opacity) <= 0.01
+    && s.borderStyle === active[0].borderStyle
+  ));
   return {
-    isSingleHorizontalLine: sides.length === 1 && (parsePx(style?.borderTopWidth, 0) > 0 || parsePx(style?.borderBottomWidth, 0) > 0),
+    sides: active,
+    isUniformAllSides,
+    isSingleHorizontalLine: active.length === 1 && (active[0].side === 'top' || active[0].side === 'bottom'),
+    isSingleVerticalLine: active.length === 1 && (active[0].side === 'left' || active[0].side === 'right'),
+  };
+}
+
+export function extractPrimaryBorder(style) {
+  const { sides, isUniformAllSides, isSingleHorizontalLine, isSingleVerticalLine } = extractBorderSides(style);
+  if (sides.length === 0) return null;
+  const first = sides[0];
+  return {
+    isSingleHorizontalLine,
+    isSingleVerticalLine,
+    isUniformAllSides,
     sideCount: sides.length,
-    width: Math.max(0.5, Math.min(64, Math.round(sides[0].width * 100) / 100)),
-    color: firstColor.color,
-    opacity: firstColor.opacity,
-    borderStyle: sides[0].style,
+    sides,
+    width: first.width,
+    color: first.color,
+    opacity: first.opacity,
+    borderStyle: first.borderStyle,
+    ...(first.dashPattern ? { dashPattern: first.dashPattern } : {}),
   };
 }
