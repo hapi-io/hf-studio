@@ -98,36 +98,104 @@
 }
 
 .hf-fig-inspector {
-  position: absolute;
-  top: var(--hf-fig-space-3);
-  right: var(--hf-fig-space-3);
-  bottom: calc(var(--hf-fig-space-3) + var(--hf-fig-bottom-bar-height) + var(--hf-fig-space-25));
   width: var(--hf-fig-inspector-width);
-  max-width: calc(100% - (var(--hf-fig-space-3) * 2));
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   background-color: var(--hf-fig-bg-panel);
-  border: 1px solid var(--hf-fig-border-default);
-  border-radius: var(--hf-fig-radius-lg);
-  box-shadow: var(--hf-fig-shadow-float);
-  z-index: calc(var(--hf-fig-z-toolbar) + 1);
+  border-left: var(--hf-fig-border-width) solid var(--hf-fig-border-subtle);
+  z-index: var(--hf-fig-z-panels);
   min-width: 0;
   overflow: hidden;
   transition: opacity var(--hf-fig-ease-panel), transform var(--hf-fig-ease-panel);
 }
 
-/* Left Workspace Collapse: hides left rail, left sidebar, and left resizer ONLY. Right inspector is independent. */
-.hf-fig-tool-rail.is-collapsed,
-.hf-fig-sidebar.is-collapsed,
-.hf-fig-workspace.is-workspace-collapsed .hf-fig-tool-rail,
-.hf-fig-workspace.is-workspace-collapsed .hf-fig-sidebar,
-.hf-fig-workspace.is-workspace-collapsed .panel-resizer-left,
-/* Independent Right Panel visibility */
-.hf-fig-inspector.is-collapsed,
-.hf-fig-inspector.is-panel-hidden,
-.hf-fig-workspace.is-right-panel-closed .hf-fig-inspector,
-.hf-fig-workspace.is-right-panel-closed .panel-resizer-right {
+/* Narrow-viewport hidden docked right panel */
+.hf-fig-workspace.is-right-narrow-hidden .hf-fig-inspector:not(.is-floating-overlay),
+.hf-fig-workspace.is-right-narrow-hidden .panel-resizer-right:not(.is-floating-resizer) {
   display: none;
+}
+
+/* Desktop (>900px) collapse preserves exact flex slot geometry so editor and canvas never shift or resize.
+   Mode B floating overlay matches Full mode identically (same width, height, border, radius, background, shadow). */
+@media (min-width: 901px) {
+  .hf-fig-workspace.is-workspace-collapsed {
+    box-sizing: border-box;
+    padding-left: 1px;
+    padding-right: 1px;
+    background-color: var(--hf-fig-bg-canvas);
+  }
+
+  .hf-fig-workspace.is-workspace-collapsed .hf-fig-tool-rail,
+  .hf-fig-workspace.is-workspace-collapsed .hf-fig-sidebar,
+  .hf-fig-workspace.is-workspace-collapsed .hf-fig-inspector:not(.is-floating-overlay) {
+    display: flex;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: none;
+  }
+
+  .hf-fig-workspace.is-workspace-collapsed .panel-resizer-left,
+  .hf-fig-workspace.is-workspace-collapsed .panel-resizer-left[hidden],
+  .hf-fig-workspace.is-workspace-collapsed .panel-resizer-right:not(.is-floating-resizer),
+  .hf-fig-workspace.is-workspace-collapsed .panel-resizer-right[hidden]:not(.is-floating-resizer) {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Reserve exact right slot width (resizer + inspector) when floating overlay switches to position: absolute */
+  .hf-fig-workspace.is-workspace-collapsed.is-floating-right-open {
+    padding-right: var(--hf-fig-collapsed-right-slot, calc(var(--hf-fig-inspector-width) + 1px));
+  }
+
+  .hf-fig-workspace.is-workspace-collapsed.is-floating-right-open .hf-fig-inspector.is-floating-overlay {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--hf-fig-inspector-width);
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    background-color: var(--hf-fig-bg-panel);
+    border: none;
+    border-left: var(--hf-fig-border-width) solid var(--hf-fig-border-subtle);
+    border-radius: 0;
+    box-shadow: none;
+    transition: none;
+    z-index: calc(var(--hf-fig-z-toolbar) + 1);
+  }
+
+  .hf-fig-workspace.is-workspace-collapsed.is-floating-right-open .panel-resizer-right.is-floating-resizer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: calc(var(--hf-fig-inspector-width) - 2px);
+    margin: 0;
+    display: block;
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: calc(var(--hf-fig-z-toolbar) + 3);
+  }
+}
+
+/* Mobile fallback collapse rules (<=900px handled via absolute drawers below) */
+@media (max-width: 900px) {
+  .hf-fig-tool-rail.is-collapsed,
+  .hf-fig-sidebar.is-collapsed,
+  .hf-fig-inspector.is-collapsed,
+  .hf-fig-workspace.is-workspace-collapsed .hf-fig-tool-rail,
+  .hf-fig-workspace.is-workspace-collapsed .hf-fig-sidebar,
+  .hf-fig-workspace.is-workspace-collapsed .panel-resizer-left,
+  .hf-fig-workspace.is-workspace-collapsed .panel-resizer-right {
+    display: none;
+  }
 }
 
 /* Independent Panel Resizer Handles */
@@ -141,15 +209,6 @@
   touch-action: none;
   user-select: none;
   background: transparent;
-}
-
-.panel-resizer-right {
-  position: absolute;
-  top: var(--hf-fig-space-3);
-  bottom: calc(var(--hf-fig-space-3) + var(--hf-fig-bottom-bar-height) + var(--hf-fig-space-25));
-  right: calc(var(--hf-fig-space-3) + var(--hf-fig-inspector-width) - 2px);
-  margin: 0;
-  z-index: calc(var(--hf-fig-z-toolbar) + 3);
 }
 
 .panel-resizer::after {
@@ -186,72 +245,50 @@
 
 .topbar-mobile-panel-btn,
 .icon-btn.topbar-mobile-panel-btn,
+.panel-mobile-close-btn,
+.icon-btn.panel-mobile-close-btn,
 .workspace-mobile-scrim {
   display: none;
 }
 
-/* Always-accessible Layer toggle button for the independent floating right panel */
-.topbar-layer-toggle-btn {
+/* Contextual Layers entry: hidden in normal expanded desktop layout; visible only when left workspace is collapsed */
+.hf-fig-app.is-workspace-collapsed .topbar-layers-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: var(--hf-fig-control-md);
+  width: auto;
+  height: var(--hf-fig-control-sm);
   padding: 0 9px;
   border-radius: var(--hf-fig-radius-sm);
   border: 1px solid var(--hf-fig-border-subtle);
   background-color: var(--hf-fig-bg-input);
   color: var(--hf-fig-text-default);
-  font-size: var(--hf-fig-text-sm);
+  font-size: var(--hf-fig-text-xs);
   font-weight: var(--hf-fig-weight-medium);
   line-height: 1;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  transition: background-color var(--hf-fig-ease-fast), border-color var(--hf-fig-ease-fast), color var(--hf-fig-ease-fast);
 }
 
-.topbar-layer-toggle-btn:hover {
+.hf-fig-app.is-workspace-collapsed .topbar-layers-trigger:hover {
   background-color: var(--hf-fig-bg-hover);
   color: var(--hf-fig-text-primary);
 }
 
-.topbar-layer-toggle-btn.is-active {
+.hf-fig-app.is-workspace-collapsed .topbar-layers-trigger.is-active {
   background-color: var(--hf-fig-bg-selected);
   border-color: var(--hf-fig-accent);
   color: var(--hf-fig-accent);
 }
 
-.topbar-layer-toggle-btn:focus-visible {
+.hf-fig-app.is-workspace-collapsed .topbar-layers-trigger:focus-visible {
   outline: none;
   box-shadow: var(--hf-fig-focus-ring);
 }
 
-/* Close button inside the floating right panel header (desktop + mobile) */
-.panel-close-btn,
-.icon-btn.panel-close-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--hf-fig-control-sm);
-  height: var(--hf-fig-control-sm);
-  padding: 0;
-  line-height: 0;
-  flex-shrink: 0;
-  border-radius: var(--hf-fig-radius-sm);
-  color: var(--hf-fig-text-secondary);
-}
 
-.panel-close-btn:hover,
-.icon-btn.panel-close-btn:hover {
-  background-color: var(--hf-fig-bg-hover);
-  color: var(--hf-fig-text-primary);
-}
-
-.panel-mobile-close-btn:not(.panel-close-btn),
-.icon-btn.panel-mobile-close-btn:not(.panel-close-btn) {
-  display: none;
-}
 
 /* Responsive desktop, tablet & mobile breakpoints */
 @media (max-width: 1120px) {
@@ -284,19 +321,18 @@
     color: var(--hf-fig-accent);
   }
 
-  .topbar-layer-toggle-btn {
+  .topbar-layers-trigger,
+  .hf-fig-app.is-workspace-collapsed .topbar-layers-trigger {
     width: 32px;
     height: 32px;
     padding: 0;
     gap: 0;
   }
 
-  .topbar-layer-toggle-label {
+  .topbar-layers-trigger-label {
     display: none;
   }
 
-  .panel-close-btn,
-  .icon-btn.panel-close-btn,
   .panel-mobile-close-btn,
   .icon-btn.panel-mobile-close-btn {
     display: inline-flex;
@@ -311,8 +347,6 @@
     color: var(--hf-fig-text-secondary);
   }
 
-  .panel-close-btn:hover,
-  .icon-btn.panel-close-btn:hover,
   .panel-mobile-close-btn:hover,
   .icon-btn.panel-mobile-close-btn:hover {
     background-color: var(--hf-fig-bg-hover);

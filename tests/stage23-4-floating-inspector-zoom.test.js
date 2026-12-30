@@ -7,144 +7,202 @@ import {
   initWorkspacePanels,
 } from '../apps/web/public/js/core/workspaceLayout.js';
 
-function readText(relPath) {
-  return fs.readFileSync(path.resolve(relPath), 'utf8');
+const ROOT = path.resolve(import.meta.dirname, '..');
+
+function read(relPath) {
+  return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
 }
 
-function createEmitter() {
-  const map = new Map();
+function makeClassList() {
+  const set = new Set();
   return {
-    on(evt, fn) {
-      if (!map.has(evt)) map.set(evt, new Set());
-      map.get(evt).add(fn);
-      return () => map.get(evt)?.delete(fn);
-    },
-    emit(evt, payload) {
-      for (const fn of map.get(evt) || []) fn(payload);
-    },
-    addEventListener(evt, fn) {
-      this.on(evt, fn);
-    },
-    removeEventListener(evt, fn) {
-      map.get(evt)?.delete(fn);
-    },
-    dispatch(evt, payload) {
-      this.emit(evt, payload);
+    add: (...names) => names.forEach((n) => set.add(n)),
+    remove: (...names) => names.forEach((n) => set.delete(n)),
+    contains: (name) => set.has(name),
+    toggle: (name, force) => {
+      if (force === undefined) {
+        if (set.has(name)) {
+          set.delete(name);
+          return false;
+        }
+        set.add(name);
+        return true;
+      }
+      if (force) set.add(name);
+      else set.delete(name);
+      return Boolean(force);
     },
   };
 }
 
-class MockClassList {
-  constructor() {
-    this.set = new Set();
-  }
-  add(...names) {
-    for (const n of names) this.set.add(n);
-  }
-  remove(...names) {
-    for (const n of names) this.set.delete(n);
-  }
-  toggle(name, force) {
-    const next = force === undefined ? !this.set.has(name) : Boolean(force);
-    if (next) this.set.add(name);
-    else this.set.delete(name);
-    return next;
-  }
-  contains(name) {
-    return this.set.has(name);
-  }
-}
-
-function createMockElement(tag = 'div', attrs = {}) {
-  const emitter = createEmitter();
-  const styles = new Map();
-  const attrMap = new Map(Object.entries(attrs));
-  let focused = false;
-  const children = new Set();
+function makeEl(tag = 'div', rect = null) {
+  const listeners = new Map();
+  const attrs = new Map();
+  const children = [];
   const el = {
     tagName: tag.toUpperCase(),
-    classList: new MockClassList(),
+    classList: makeClassList(),
     dataset: {},
-    hidden: false,
-    focused: false,
-    children,
     style: {
-      setProperty(k, v) { styles.set(k, v); },
-      getPropertyValue(k) { return styles.get(k) || ''; },
+      props: new Map(),
+      setProperty(k, v) { this.props.set(k, String(v)); },
+      getPropertyValue(k) { return this.props.get(k) || ''; },
+      removeProperty(k) { this.props.delete(k); },
     },
-    setAttribute(k, v) { attrMap.set(k, String(v)); },
-    getAttribute(k) { return attrMap.has(k) ? attrMap.get(k) : null; },
-    addEventListener(e, fn) { emitter.on(e, fn); },
-    removeEventListener(e, fn) { emitter.removeEventListener(e, fn); },
-    dispatch(e, payload = {}) { emitter.emit(e, payload); },
+    hidden: false,
+    children,
+    parentElement: null,
+    textContent: '',
+    focused: false,
+    getBoundingClientRect() {
+      return rect || { left: 0, top: 0, width: 0, height: 0 };
+    },
+    appendChild(child) {
+      if (child) {
+        child.parentElement = el;
+        children.push(child);
+      }
+      return child;
+    },
+    contains(target) {
+      if (!target) return false;
+      if (target === el) return true;
+      return children.some((c) => typeof c.contains === 'function' && c.contains(target));
+    },
+    closest() {
+      return null;
+    },
+    setAttribute(k, v) { attrs.set(k, String(v)); },
+    getAttribute(k) { return attrs.get(k) ?? null; },
+    addEventListener(type, fn) {
+      if (!listeners.has(type)) listeners.set(type, new Set());
+      listeners.get(type).add(fn);
+    },
+    removeEventListener(type, fn) {
+      listeners.get(type)?.delete(fn);
+    },
+    dispatch(type, event = {}) {
+      const payload = {
+        target: el,
+        defaultPrevented: false,
+        preventDefault() { this.defaultPrevented = true; },
+        stopPropagation() { this.stopped = true; },
+        ...event,
+      };
+      for (const fn of listeners.get(type) || []) {
+        fn(payload);
+      }
+      return payload;
+    },
+    focus() { el.focused = true; },
     querySelector() { return null; },
-    querySelectorAll() { return []; },
-    contains(other) { return other === el || children.has(other); },
-    focus() { focused = true; el.focused = true; if (globalThis.document) globalThis.document.activeElement = el; },
-    wasFocused() { return focused; },
-    getBoundingClientRect() { return { width: 56, height: 400 }; },
-    setPointerCapture() {},
-    releasePointerCapture() {},
-    hasPointerCapture() { return false; },
   };
   return el;
 }
 
-test('Stage 23.4: CSS & EJS contracts define floating right panel, Layer toggle, and aligned zoom bar', () => {
-  const tokensCss = readText('apps/web/public/css/tokens.css');
-  const layoutCss = readText('apps/web/public/css/layout.css');
-  const editorCss = readText('apps/web/public/css/editor.css');
-  const shareCss = readText('apps/web/public/css/share-player.css');
-  const devCss = readText('apps/web/public/css/developer-mode.css');
-  const indexEjs = readText('apps/web/views/pages/index.ejs');
-  const topbarEjs = readText('apps/web/views/partials/topbar.ejs');
-  const inspectorEjs = readText('apps/web/views/partials/right-inspector.ejs');
+function makeBus() {
+  const map = new Map();
+  return {
+    on(type, fn) {
+      if (!map.has(type)) map.set(type, new Set());
+      map.get(type).add(fn);
+      return () => map.get(type)?.delete(fn);
+    },
+    emit(type, payload) {
+      for (const fn of map.get(type) || []) fn(payload);
+    },
+  };
+}
+
+test('Stage 23.4 — Identical full-height floating panel CSS, reserved desktop collapse slots, no extra buttons, and Zoom alignment', () => {
+  const tokensCss = read('apps/web/public/css/tokens.css');
+  const layoutCss = read('apps/web/public/css/layout.css');
+  const sharePlayerCss = read('apps/web/public/css/share-player.css');
+  const indexEjs = read('apps/web/views/pages/index.ejs');
+  const topbarEjs = read('apps/web/views/partials/topbar.ejs');
+  const inspectorEjs = read('apps/web/views/partials/right-inspector.ejs');
+  const bottomToolbarJs = read('apps/web/public/js/components/bottomToolbar.js');
 
   assert.match(tokensCss, /--hf-fig-bottom-bar-height:\s*44px;/);
-  assert.match(layoutCss, /\.hf-fig-inspector\s*\{[\s\S]*position:\s*absolute;/);
-  assert.match(layoutCss, /\.hf-fig-workspace\.is-right-panel-closed\s+\.hf-fig-inspector/);
-  assert.doesNotMatch(layoutCss, /\.hf-fig-workspace\.is-workspace-collapsed\s+\.hf-fig-inspector/);
-  assert.match(layoutCss, /\.topbar-layer-toggle-btn/);
-  assert.match(layoutCss, /\.panel-close-btn/);
-  assert.match(editorCss, /--hf-fig-bottom-bar-height:\s*42px;/);
-  assert.match(shareCss, /\.hf-fig-canvas-viewport\s+\.canvas-quick-zoom\s*\{[\s\S]*bottom:\s*var\(--hf-fig-space-3\);[\s\S]*height:\s*var\(--hf-fig-bottom-bar-height\);/);
-  assert.doesNotMatch(shareCss, /@media\s*\(max-width:\s*1080px\)/);
-  assert.match(shareCss, /@container\s*\(max-width:\s*560px\)/);
-  assert.match(devCss, /\.hf-fig-app\.is-dev-mode\s+\.hf-fig-inspector\s*\{[\s\S]*position:\s*static;/);
+  assert.match(indexEjs, /aria-controls="left-nav-panel left-sidebar-panel right-inspector-panel"/);
 
-  assert.match(indexEjs, /aria-controls="left-nav-panel left-sidebar-panel"/);
-  assert.match(topbarEjs, /data-right-panel-toggle/);
-  assert.match(topbarEjs, /class="topbar-layer-toggle-btn"/);
-  assert.match(topbarEjs, /data-action="toggle-mobile-right-panel"/);
-  assert.match(inspectorEjs, /data-right-panel-close/);
-  assert.match(inspectorEjs, /data-action="close-mobile-right-panel"/);
+  // Topbar Layers trigger is contextual (hidden in expanded desktop layout; no permanent desktop toggle class)
+  assert.doesNotMatch(topbarEjs, /topbar-layer-toggle-btn/);
+  assert.match(topbarEjs, /class="icon-btn topbar-mobile-panel-btn topbar-layers-trigger"/);
+  assert.match(topbarEjs, /data-layers-overlay-trigger/);
+
+  // Right inspector markup is 100% identical between Full mode and Floating mode:
+  // NO desktop close button and NO custom injected floating-layers-section
+  assert.doesNotMatch(inspectorEjs, /panel-close-btn/);
+  assert.doesNotMatch(inspectorEjs, /data-right-panel-close/);
+  assert.doesNotMatch(inspectorEjs, /floating-layers-section/);
+  assert.doesNotMatch(inspectorEjs, /data-floating-layers-list/);
+  assert.match(inspectorEjs, /class="icon-btn panel-mobile-close-btn"/);
+
+  // No custom floating-layers-* CSS remains
+  assert.doesNotMatch(layoutCss, /\.floating-layers-/);
+
+  // Desktop collapse (>900px) preserves exact flex slot geometry (visibility: hidden, NOT display: none)
+  assert.match(
+    layoutCss,
+    /@media\s*\(min-width:\s*901px\)[\s\S]*\.hf-fig-workspace\.is-workspace-collapsed\s+\.hf-fig-tool-rail,[\s\S]*visibility:\s*hidden;[\s\S]*pointer-events:\s*none;/,
+  );
+  assert.match(
+    layoutCss,
+    /\.hf-fig-workspace\.is-workspace-collapsed\.is-floating-right-open\s*\{[\s\S]*padding-right:\s*var\(--hf-fig-collapsed-right-slot/,
+  );
+
+  // Floating overlay matches Full mode identically: full height (top/right/bottom: 0), border-radius: 0, box-shadow: none, border-left only
+  const floatingBlock = layoutCss.match(
+    /\.hf-fig-workspace\.is-workspace-collapsed\.is-floating-right-open\s+\.hf-fig-inspector\.is-floating-overlay\s*\{[^}]*\}/,
+  )?.[0] || '';
+  assert.match(floatingBlock, /position:\s*absolute;/);
+  assert.match(floatingBlock, /top:\s*0;/);
+  assert.match(floatingBlock, /right:\s*0;/);
+  assert.match(floatingBlock, /bottom:\s*0;/);
+  assert.match(floatingBlock, /border-radius:\s*0;/);
+  assert.match(floatingBlock, /box-shadow:\s*none;/);
+  assert.match(floatingBlock, /border-left:/);
+
+  // Mode A base inspector stays docked
+  const baseInspectorBlock = layoutCss.match(/\.hf-fig-inspector\s*\{[^}]*\}/)?.[0] || '';
+  assert.doesNotMatch(baseInspectorBlock, /position:\s*absolute/);
+  assert.match(baseInspectorBlock, /border-left:/);
+
+  // Zoom Options shares bottom/height/chrome tokens with bottom toolbar and stacks only at <= 560px container
+  assert.match(
+    sharePlayerCss,
+    /\.hf-fig-canvas-viewport\s+\.canvas-quick-zoom\s*\{[\s\S]*bottom:\s*var\(--hf-fig-space-3\);[\s\S]*height:\s*var\(--hf-fig-bottom-bar-height\);/,
+  );
+  assert.match(sharePlayerCss, /@container\s*\(max-width:\s*560px\)/);
+  assert.match(bottomToolbarJs, /vpWidth\s*<=\s*560/);
 });
 
-test('Stage 23.4: Floating right panel visibility and resize stay independent of workspace collapse', () => {
+test('Stage 23.4 — Two-mode workspaceLayout reserves right slot width, opens identical overlay via Layers, ignores body focusin, and auto-closes cleanly', () => {
   const prevDoc = globalThis.document;
   const prevWin = globalThis.window;
 
-  const winEmitter = createEmitter();
-  const docEmitter = createEmitter();
+  const docListeners = new Map();
+  const winListeners = new Map();
+  const appRootEl = makeEl('div');
+  const workspaceEl = makeEl('div');
+  const railEl = makeEl('nav', { left: 0, top: 0, width: 56, height: 860 });
+  const sidebarEl = makeEl('aside', { left: 56, top: 0, width: 240, height: 860 });
+  const inspectorEl = makeEl('aside', { left: 1195, top: 0, width: 245, height: 860 });
+  const innerPropInput = makeEl('input');
+  inspectorEl.appendChild(innerPropInput);
+  const leftResizer = makeEl('div', { left: 294, top: 0, width: 5, height: 860 });
+  const rightResizer = makeEl('div', { left: 1193, top: 0, width: 5, height: 860 });
+  const toggleBtn = makeEl('button');
+  toggleBtn.appendChild(makeEl('use'));
+  const layersBtn = makeEl('button');
+  layersBtn.dataset.layersOverlayTrigger = '';
+  const canvasEl = makeEl('main');
+  const bodyEl = makeEl('body');
+  const htmlEl = makeEl('html');
 
-  const workspaceEl = createMockElement('div');
-  const railEl = createMockElement('nav');
-  const sidebarEl = createMockElement('aside');
-  const inspectorEl = createMockElement('aside');
-  const inspectorChild = createMockElement('input');
-  inspectorEl.children.add(inspectorChild);
-  const leftResizer = createMockElement('div');
-  const rightResizer = createMockElement('div');
-  const toggleBtn = createMockElement('button');
-  const toggleIconUse = createMockElement('use');
-  toggleBtn.querySelector = (sel) => (sel === 'use' ? toggleIconUse : null);
-  const layerToggleBtn = createMockElement('button');
-  const closeRightBtn = createMockElement('button');
-  const scrimEl = createMockElement('div');
-  scrimEl.hidden = true;
-  const appRootEl = createMockElement('div');
-
-  const selectorMap = {
+  const qMap = {
+    '.hf-fig-app': appRootEl,
     '[data-component="workspace"]': workspaceEl,
     '[data-component="left-nav"]': railEl,
     '[data-component="left-sidebar"]': sidebarEl,
@@ -152,96 +210,143 @@ test('Stage 23.4: Floating right panel visibility and resize stay independent of
     '[data-panel-resizer="left"]': leftResizer,
     '[data-panel-resizer="right"]': rightResizer,
     '[data-action="toggle-workspace"]': toggleBtn,
-    '[data-action="toggle-mobile-left-panel"]': null,
-    '[data-workspace-mobile-scrim]': scrimEl,
-    '.hf-fig-app': appRootEl,
+  };
+
+  globalThis.document = {
+    body: bodyEl,
+    documentElement: htmlEl,
+    activeElement: null,
+    querySelector: (sel) => qMap[sel] || null,
+    querySelectorAll: (sel) => (sel.includes('data-layers-overlay-trigger') ? [layersBtn] : []),
+    addEventListener(type, fn) {
+      if (!docListeners.has(type)) docListeners.set(type, new Set());
+      docListeners.get(type).add(fn);
+    },
+    removeEventListener(type, fn) {
+      docListeners.get(type)?.delete(fn);
+    },
   };
 
   globalThis.window = {
     innerWidth: 1440,
-    addEventListener: (e, fn) => winEmitter.on(e, fn),
-    removeEventListener: (e, fn) => winEmitter.removeEventListener(e, fn),
-  };
-  globalThis.document = {
-    activeElement: null,
-    querySelector: (sel) => selectorMap[sel] ?? null,
-    querySelectorAll: (sel) => {
-      if (sel.includes('toggle-mobile-right-panel')) return [layerToggleBtn];
-      if (sel.includes('close-mobile-right-panel')) return [closeRightBtn];
-      return [];
+    innerHeight: 900,
+    addEventListener(type, fn) {
+      if (!winListeners.has(type)) winListeners.set(type, new Set());
+      winListeners.get(type).add(fn);
     },
-    addEventListener: (e, fn) => docEmitter.on(e, fn),
-    removeEventListener: (e, fn) => docEmitter.removeEventListener(e, fn),
+    removeEventListener(type, fn) {
+      winListeners.get(type)?.delete(fn);
+    },
+  };
+
+  const emitDoc = (type, event = {}) => {
+    const payload = {
+      defaultPrevented: false,
+      preventDefault() { this.defaultPrevented = true; },
+      stopPropagation() {},
+      ...event,
+    };
+    for (const fn of docListeners.get(type) || []) fn(payload);
+    return payload;
   };
 
   try {
-    const bus = createEmitter();
+    const bus = makeBus();
     const state = {
+      activeTool: 'move',
       workspaceCollapsed: false,
-      rightPanelOpen: true,
-      selectedLayerId: 'node-rect-primary-btn',
-      zoom: 0.74,
+      floatingRightPanelOpen: false,
+      leftPanelWidth: 240,
+      rightPanelWidth: 244,
+      selectedLayerId: 'node-btn',
     };
 
     const api = initWorkspacePanels({ state, bus, storage: null });
 
-    // Collapse left workspace: right panel stays OPEN and resizable!
-    toggleBtn.dispatch('click', {});
-    assert.equal(state.workspaceCollapsed, true);
-    assert.equal(workspaceEl.classList.contains('is-workspace-collapsed'), true);
-    assert.equal(railEl.classList.contains('is-collapsed'), true);
-    assert.equal(sidebarEl.classList.contains('is-collapsed'), true);
-    assert.equal(leftResizer.hidden, true);
-    assert.equal(state.rightPanelOpen, true);
+    // Mode A: expanded -> docked normal layout
     assert.equal(inspectorEl.classList.contains('is-collapsed'), false);
-    assert.equal(inspectorEl.classList.contains('is-panel-hidden'), false);
-    assert.equal(workspaceEl.classList.contains('is-right-panel-closed'), false);
-    assert.equal(rightResizer.hidden, false);
+    assert.equal(inspectorEl.classList.contains('is-floating-overlay'), false);
+    assert.equal(appRootEl.classList.contains('is-workspace-collapsed'), false);
+    assert.equal(workspaceEl.style.getPropertyValue('--hf-fig-collapsed-right-slot'), '');
 
-    // Resizing right panel while workspace is collapsed works
-    rightResizer.dispatch('keydown', { key: 'ArrowLeft', shiftKey: false, preventDefault() {} });
-    assert.equal(state.rightPanelWidth, 260);
-
-    // Close right panel via Layer button: left workspace stays collapsed
-    layerToggleBtn.dispatch('click', {});
-    assert.equal(state.rightPanelOpen, false);
-    assert.equal(workspaceEl.classList.contains('is-right-panel-closed'), true);
-    assert.equal(rightResizer.hidden, true);
-    assert.equal(state.workspaceCollapsed, true);
-
-    // Re-open right panel via Layer button
-    layerToggleBtn.dispatch('click', {});
-    assert.equal(state.rightPanelOpen, true);
-    assert.equal(workspaceEl.classList.contains('is-right-panel-closed'), false);
-    assert.equal(state.selectedLayerId, 'node-rect-primary-btn');
-
-    // Escape closes right panel when focus is inside inspector and restores focus to Layer button
-    globalThis.document.activeElement = inspectorChild;
-    docEmitter.emit('keydown', { key: 'Escape', defaultPrevented: false, preventDefault() {} });
-    assert.equal(state.rightPanelOpen, false);
-    assert.equal(layerToggleBtn.wasFocused(), true);
-
-    // Open on desktop -> shrink to mobile (auto-closes overlay) -> expand back to desktop (restores open)
-    layerToggleBtn.dispatch('click', {});
-    assert.equal(state.rightPanelOpen, true);
-    globalThis.window.innerWidth = 390;
-    winEmitter.emit('resize', {});
-    assert.equal(state.rightPanelOpen, false);
-    globalThis.window.innerWidth = 1280;
-    winEmitter.emit('resize', {});
-    assert.equal(state.rightPanelOpen, true);
-
-    // Left panel width is unaffected by floating right panel width
-    const eff = computeEffectivePanelWidths({
-      leftWidth: 320,
-      rightWidth: 360,
-      viewportWidth: 1024,
+    // Docked width clamping preserves minCanvasWidth when expanded
+    const docked = computeEffectivePanelWidths({
+      leftWidth: 420,
+      rightWidth: 420,
+      viewportWidth: 960,
       railWidth: 56,
       collapsed: false,
     });
-    assert.equal(eff.leftWidth, 320);
-    assert.equal(eff.rightWidth, 360);
-    assert.equal(eff.hideRightOnNarrow, false);
+    assert.ok(docked.leftWidth + docked.rightWidth <= 960 - 56 - 320);
+
+    // Mode B: collapse -> snapshots exact right slot (245 + 1 = 246px) & hides panels without dropping selection
+    api.setCollapsed(true);
+    assert.equal(appRootEl.classList.contains('is-workspace-collapsed'), true);
+    assert.equal(workspaceEl.classList.contains('is-workspace-collapsed'), true);
+    assert.equal(workspaceEl.style.getPropertyValue('--hf-fig-collapsed-right-slot'), '246px');
+    assert.equal(inspectorEl.classList.contains('is-collapsed'), true);
+    assert.equal(inspectorEl.classList.contains('is-floating-overlay'), false);
+    assert.equal(state.floatingRightPanelOpen, false);
+
+    // Clicking Layers auto-opens identical floating overlay
+    layersBtn.dispatch('click');
+    assert.equal(state.floatingRightPanelOpen, true);
+    assert.equal(workspaceEl.classList.contains('is-floating-right-open'), true);
+    assert.equal(inspectorEl.classList.contains('is-floating-overlay'), true);
+    assert.equal(inspectorEl.classList.contains('is-collapsed'), false);
+    assert.equal(rightResizer.hidden, false);
+
+    // Re-clicking Layers does NOT act as a toggle-close button
+    layersBtn.dispatch('click');
+    assert.equal(state.floatingRightPanelOpen, true);
+
+    // Inside click & body focusin keep panel open
+    emitDoc('pointerdown', { target: innerPropInput });
+    emitDoc('focusin', { target: bodyEl });
+    assert.equal(state.floatingRightPanelOpen, true);
+
+    // Portaled custom dropdown listbox click keeps panel open
+    const portaledListbox = makeEl('div');
+    portaledListbox.closest = (sel) => (sel.includes('.hf-select-listbox') ? portaledListbox : null);
+    emitDoc('pointerdown', { target: portaledListbox });
+    assert.equal(state.floatingRightPanelOpen, true);
+
+    // Wheel inside floating panel stops propagation to canvas
+    const wheelEvent = inspectorEl.dispatch('wheel');
+    assert.equal(wheelEvent.stopped, true);
+
+    // Outside click auto-closes floating overlay while preserving selectedLayerId and slot width
+    emitDoc('pointerdown', { target: canvasEl });
+    assert.equal(state.floatingRightPanelOpen, false);
+    assert.equal(inspectorEl.classList.contains('is-collapsed'), true);
+    assert.equal(inspectorEl.classList.contains('is-floating-overlay'), false);
+    assert.equal(workspaceEl.style.getPropertyValue('--hf-fig-collapsed-right-slot'), '246px');
+    assert.equal(state.selectedLayerId, 'node-btn');
+
+    // Tool switch closes floating overlay
+    layersBtn.dispatch('click');
+    assert.equal(state.floatingRightPanelOpen, true);
+    bus.emit('tool:select', { tool: 'rectangle' });
+    assert.equal(state.floatingRightPanelOpen, false);
+
+    // Escape closes floating overlay and restores focus to Layers trigger
+    layersBtn.dispatch('click');
+    layersBtn.focused = false;
+    emitDoc('keydown', { key: 'Escape' });
+    assert.equal(state.floatingRightPanelOpen, false);
+    assert.equal(layersBtn.focused, true);
+
+    // Expanding left panel stops floating mode, clears reserved slot var, and restores Mode A docked layout
+    layersBtn.dispatch('click');
+    assert.equal(state.floatingRightPanelOpen, true);
+    api.setCollapsed(false);
+    assert.equal(state.floatingRightPanelOpen, false);
+    assert.equal(appRootEl.classList.contains('is-workspace-collapsed'), false);
+    assert.equal(workspaceEl.classList.contains('is-workspace-collapsed'), false);
+    assert.equal(workspaceEl.style.getPropertyValue('--hf-fig-collapsed-right-slot'), '');
+    assert.equal(inspectorEl.classList.contains('is-floating-overlay'), false);
+    assert.equal(inspectorEl.classList.contains('is-collapsed'), false);
+    assert.equal(state.selectedLayerId, 'node-btn');
 
     api.destroy();
   } finally {

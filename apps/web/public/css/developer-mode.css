@@ -486,7 +486,7 @@
 /* Adapt Dev Mode inspector cleanly down to 360px mobile viewports */
 @media (max-width: 740px) {
   .hf-fig-app.is-dev-mode .topbar-mobile-panel-btn[data-action="toggle-mobile-right-panel"],
-  .hf-fig-app.is-dev-mode .topbar-layer-toggle-btn[data-action="toggle-mobile-right-panel"],
+  .hf-fig-app.is-dev-mode .topbar-layers-trigger,
   .hf-fig-app.is-dev-mode .hf-fig-inspector .panel-mobile-close-btn {
     display: none;
   }

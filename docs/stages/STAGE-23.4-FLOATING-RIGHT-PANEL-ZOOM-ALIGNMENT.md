@@ -1,56 +1,57 @@
-# STAGE 23.4 — HF Frame Floating Right Panel & Zoom Controls Alignment
+# STAGE 23.4 — HF Frame Identical Floating Right Panel, Editor Position Stability & Zoom Alignment
 
 - **Release Line:** `HF Studio v1.0.0`
 - **Date:** `2026-12-30`
 - **Status:** **`Implementation Complete — Pending Owner Verification`**
 - **Dependencies:** Stage 23, Stage 23.1, Stage 23.2, Stage 23.3 *(all preserved at `Implementation Complete — Pending Owner Verification`)*
-- **Scope Constraints:** Focused exclusively on HF Frame workspace layout, floating right panel state/UI, and bottom-right Zoom Options alignment. Zero branding changes, zero Web to Frame / HF Capture changes, zero API/database changes, zero new npm dependencies.
+- **Scope Constraints:** Focused exclusively on HF Frame conditional right-panel parity, zero-shift editor/canvas stability when collapsing the left panel, and bottom-right Zoom Options alignment. Zero branding changes, zero Web to Frame / HF Capture changes, zero API/database changes, zero new npm dependencies, zero modifications to pre-existing tests.
 
 ---
 
 ## 1. Objectives
 
-1. Decouple HF Frame's right inspector panel visibility and resizing from the left workspace collapse state so collapsing the workspace no longer hides or collapses the right panel.
-2. Convert the right inspector into a floating overlay card positioned on the right edge of the workspace so opening, closing, or resizing it never shifts or resizes the canvas, bottom toolbar, or Zoom Options.
-3. Provide a persistent, accessible **`Layer`** toggle button (desktop/tablet/mobile) and close button (`×`), plus `Escape` keyboard dismissal and focus restoration.
-4. Align bottom-right **Zoom Options** (`.canvas-quick-zoom`) vertically and visually with the bottom toolbar (`.floating-bottom-toolbar`) across desktop, laptop, and tablet viewports (`0.0px` delta), and keep mobile (`<= 560px` container) stacked cleanly without overlap.
+1. **Identical Floating Right Panel:** Reuse the exact same `#right-inspector-panel` DOM/markup, width (`244px`), full workspace height (`860px` at `1440×900`), `panel-header`, typography (`12px DM Sans`), padding, `1px solid rgba(255, 255, 255, 0.08)` left border, zero border-radius, zero float shadow, tabs (`Frame` / `Prototype`), layer properties, controls, and scroll behavior as Full mode — **without** injecting duplicate `.floating-layers-*` sections or adding desktop toggle/collapse/expand/close buttons. Only CSS positioning (`position: static` vs `position: absolute`) and visibility differ.
+2. **Mode A — Left Panel NOT Collapsed (`workspaceCollapsed === false`):** Preserve the normal docked Full-mode layout. Floating overlay mode, desktop `Layers` trigger, and desktop close button are strictly hidden.
+3. **Mode B — Left Panel Collapsed (`workspaceCollapsed === true`) + Zero Editor/Canvas Shift:** Hide the left rail, left sidebar, and docked right inspector visually while preserving exact flex slot geometry (`0.00px` delta on workspace, canvas viewport, canvas surface, bottom toolbar, and Zoom Options). Clicking contextual **`Layers`** opens the identical right panel as a floating overlay (`1196, 40, 244×860`, `0,0,0,0` delta vs Full mode).
+4. **Deterministic Auto-Close & Interaction Safety:** Keep the floating overlay open for all internal interactions (tabs, properties, numeric inputs, portaled `.hf-select-listbox` / `.export-options-popover` / `.context-menu` popovers, non-focusable button clicks where `document.activeElement` resets to `document.body`, and re-clicking `Layers`). Auto-close cleanly on outside click, tool switch, focus moving outside to non-panel controls, `Escape`, or expanding the left panel — always preserving `state.selectedLayerId`.
+5. **Zoom Options Alignment:** Align `.hf-fig-canvas-viewport .canvas-quick-zoom` identically with `.floating-bottom-toolbar` (`bottom: 12px`, `44px` height on desktop/tablet, `42px` at `<= 520px`, `0/0/0` inline delta, `8px` clean stack at `@container (max-width: 560px)`).
 
 ---
 
 ## 2. Root Cause Analysis
 
-### Root Cause #1 — Right Panel Coupled to Workspace Collapse
-- `apps/web/public/js/core/workspaceLayout.js` previously toggled `inspectorEl.classList.toggle('is-collapsed', collapsed)` and hid `rightResizer` inside `syncCollapseState()` whenever `state.workspaceCollapsed` became `true`.
-- `apps/web/public/css/layout.css` hid `.hf-fig-inspector` and `.panel-resizer` under `.hf-fig-workspace.is-workspace-collapsed`, and rendered `.hf-fig-inspector` as an in-flow flex sibling that consumed horizontal workspace width and shifted the canvas on open/close.
-- `apps/web/views/pages/index.ejs` linked `workspace-toggle-btn` `aria-controls` to `right-inspector-panel` in addition to `left-nav-panel` and `left-sidebar-panel`.
-- Desktop viewports (`> 900px`) had no visible toggle button to reopen the right panel when closed, and the inspector close `×` button was hidden above `900px`.
+### Root Cause #1 — Editor & Canvas Position Shift on Left Panel Collapse
+1. **Flex slot removal via `display: none`:** Collapsing `.hf-fig-tool-rail` (`56px`) and `.hf-fig-sidebar` (`240px`) previously removed `296px` of left flex width (plus `1px` resizer track), causing `#canvas-viewport` (`flex: 1`) and `ResizeObserver` / `canvasEngine.setViewportSize` to shift left and expand unpredictably across the workspace.
+2. **Hidden resizer 1px track collapse (`reset.css`):** Even after switching collapsed desktop panels to `visibility: hidden`, `workspaceLayout.js` sets `leftResizer.hidden = true` and `rightResizer.hidden = true`. Because `apps/web/public/css/reset.css` enforces `[hidden] { display: none !important; }`, each `.panel-resizer` (`width: 5px; margin: 0 -2px;` = `1px` flex-flow footprint) collapsed to `0px`, shifting the canvas by `dx: -1px, dw: +2px` (or `+1px` with floating right open).
+3. **Absolute overlay un-reserved slot:** Switching `#right-inspector-panel` to `position: absolute` inside `.is-workspace-collapsed.is-floating-right-open` removed it from normal flex flow unless the right slot width was explicitly reserved via CSS custom property `--hf-fig-collapsed-right-slot`.
 
-### Root Cause #2 — Zoom Options Misalignment
-Measured directly in Chromium (`before-report.json`):
-1. **Different `bottom` offset:** `.floating-bottom-toolbar` used `bottom: var(--hf-fig-space-3)` (`12px`), while `.canvas-quick-zoom` used `bottom: var(--hf-fig-space-25)` (`10px`) → `bottomDelta: +2px`.
-2. **Different height & padding:** `.floating-bottom-toolbar` was `44px` tall (`32px` tool button + `5px` vertical padding + `1px` border), while `.canvas-quick-zoom` was `32px` tall (`24px` button + `3px` vertical padding + `1px` border) → `heightDelta: -12px`, `centerYDelta: +8px`.
-3. **Different surface chrome:** `.canvas-quick-zoom` used `rgba(44,44,44,0.92)`, `--hf-fig-border-subtle`, `--hf-fig-radius-md`, and `--hf-fig-shadow-sm` instead of matching the bottom toolbar's `--hf-fig-bg-toolbar`, `--hf-fig-border-default`, `--hf-fig-radius-lg`, and `--hf-fig-shadow-float`.
-4. **Premature stacking breakpoints:** `share-player.css` stacked `.canvas-quick-zoom` to `bottom: 66px` under `@media (max-width: 1080px)` and `@container (max-width: 680px)` (causing `bottomDelta: -54px` and `centerYDelta: -48px` on `1024×768` and `768×1024`). `bottomToolbar.js` mirrored that same `vpWidth <= 680 || window.innerWidth <= 1080` threshold.
+### Root Cause #2 — Floating Panel Drift & Popover False Closes
+- A prior compact floating-card design introduced floating border-radius, float shadow, inset gaps (`12px` top/right/bottom), and an injected `.floating-layers-section` block that diverged from Full mode.
+- Portaled UI dropdowns (`.hf-select-listbox`, `.export-options-popover`, `.context-menu`) live outside `#right-inspector-panel` in DOM order, and clicking non-focusable controls can return `focusin` to `document.body`/`document.documentElement`; without guarding those, outside-click/focus detection could falsely close the overlay.
+
+### Root Cause #3 — Zoom Options Misalignment (`before-report.json`)
+- `.floating-bottom-toolbar` (`bottom: 12px`, `44px` height, `--hf-fig-bg-toolbar`, `--hf-fig-border-default`, `--hf-fig-radius-lg`, `--hf-fig-shadow-float`) differed from `.canvas-quick-zoom` (`bottom: 10px`, `32px` height, darker surface, smaller radius/shadow) and stacked prematurely at `@container (max-width: 680px)` / `<= 1080px`.
 
 ---
 
 ## 3. Technical Architecture & State Management
 
-### Independent State (`state.js` & `workspaceLayout.js`)
-- **`state.workspaceCollapsed`** (`boolean`, default `false`): Controls left workspace chrome only (`#left-nav-panel`, `#left-sidebar-panel`, `.panel-resizer-left`).
-- **`state.rightPanelOpen`** (`boolean`, default `true` on desktop `> 900px`, `false` on mobile `<= 900px`): Controls the floating right inspector (`#right-inspector-panel`, `.panel-resizer-right`) independently.
-- **`lastDesktopRightOpen`**: Preserves the user's desktop right-panel visibility preference when resizing down to `<= 900px` and restores it cleanly when expanding back above `900px`.
-- **Single Source of Truth:** Both desktop and mobile toggles share `[data-action="toggle-mobile-right-panel"]` / `[data-right-panel-toggle]` and synchronize `aria-expanded`, `aria-label`, and `.is-active`.
-- **Floating Resize:** `.panel-resizer-right` is absolutely positioned flush with the left edge of the floating panel and remains active whenever `state.rightPanelOpen` is `true`, even while `state.workspaceCollapsed` is `true`.
-- **Accessibility & Event Safety:**
-  - `Escape` closes the right panel when focus is inside `#right-inspector-panel` (or on mobile drawer viewports) as long as no modal, menu, text editor, prototype preview, or share dialog is active, restoring focus to the **`Layer`** toggle button.
-  - Only `wheel` propagation is stopped on `#right-inspector-panel`; `click`/`pointerdown`/`mousedown` continue to bubble normally to `document` listeners (`contextMenu`, `tooltip`, `open-font-manager`) while never reaching sibling `.hf-fig-canvas-viewport`.
-- **Dev Mode Preservation:** At `<= 740px`, `developer-mode.css` resets floating positioning/shadow/radius so Dev Mode's stacked mobile layout stays intact and hides the `Layer` toggle button.
+### Layout Stability & Identical Floating Right Panel (`workspaceLayout.js`, `layout.css`, `right-inspector.ejs`)
+- **Zero-shift desktop collapse (`@media (min-width: 901px)`):**
+  - `.hf-fig-workspace.is-workspace-collapsed` preserves `.hf-fig-tool-rail`, `.hf-fig-sidebar`, and non-floating `.hf-fig-inspector` flex slots via `display: flex; visibility: hidden; opacity: 0; pointer-events: none; transition: none;`.
+  - Compensates hidden `1px` left/right resizer flow footprints via `padding-left: 1px; padding-right: 1px;` on `.hf-fig-workspace.is-workspace-collapsed`.
+  - Measures docked slot width dynamically via `measureDockedRightSlotWidth()` (`inspRect.width + resizerFlowWidth`, fallback `fallbackRightWidth + 1`) and stores `--hf-fig-collapsed-right-slot` on `#workspace-root` via `applyCollapsedRightSlot()`. `.hf-fig-workspace.is-workspace-collapsed.is-floating-right-open` applies `padding-right: var(--hf-fig-collapsed-right-slot, calc(var(--hf-fig-inspector-width) + 1px))`, keeping `#canvas-viewport` locked at exact Full-mode coordinates (`297, 40, 898×860`).
+- **Identical Floating Overlay:**
+  - Removed `.floating-layers-section` / `[data-floating-layers-list]` from `right-inspector.ejs`, `layout.css`, and `workspaceLayout.js`.
+  - `.hf-fig-workspace.is-workspace-collapsed.is-floating-right-open .hf-fig-inspector.is-floating-overlay` positions the existing `#right-inspector-panel` with `position: absolute; top: 0; right: 0; bottom: 0; width: var(--hf-fig-inspector-width); background-color: var(--hf-fig-bg-panel); border: none; border-left: var(--hf-fig-border-width) solid var(--hf-fig-border-subtle); border-radius: 0; box-shadow: none; transition: none;` and aligns `.panel-resizer-right.is-floating-resizer` at `top: 0; bottom: 0; right: calc(var(--hf-fig-inspector-width) - 2px);`.
+  - Contextual `.topbar-layers-trigger` appears strictly in Mode B (idempotent open-only trigger on desktop); zero desktop toggle/collapse/expand/close buttons exist (`.panel-mobile-close-btn` remains strictly mobile/drawer `@media (max-width: 900px)`).
+- **Deterministic Auto-Close:**
+  - `INTERACTIVE_POPOVER_SELECTOR` includes `.hf-select-listbox`, `.export-options-popover`, and `.context-menu` alongside `[role="dialog"]`, `[role="listbox"]`, `[role="menu"]`, and `.color-popover` / `.popover`.
+  - `onDocumentFocusIn` ignores `document.body` and `document.documentElement` fallback focus targets while still closing cleanly when focus moves to external chrome outside the panel/resizer/trigger.
+  - Preserves tool-switch auto-close (`tool:select`), `Escape` edit-cancel safety, expand cleanup (`setCollapsed(false)`), and `state.selectedLayerId`.
 
 ### Zoom Options Alignment (`tokens.css`, `share-player.css`, `editor.css`, `bottomToolbar.js`)
-- Added shared `--hf-fig-bottom-bar-height: 44px` (`42px` inside `@media (max-width: 520px)`).
-- Matched `.hf-fig-canvas-viewport .canvas-quick-zoom` (`bottom`, `height`, `padding`, `border`, `border-radius`, `background-color`, `box-shadow`, and `.quick-zoom-btn` vertical centering) identically to `.floating-bottom-toolbar`. Base `.canvas-quick-zoom` for `share-view.ejs` remains untouched.
-- Replaced premature `@media (max-width: 1080px)` and `@container (max-width: 680px)` stacking with `@container (max-width: 560px)` (synced in `bottomToolbar.js`), placing stacked mobile Zoom Options at `bottom: calc(var(--hf-fig-space-3) + var(--hf-fig-bottom-bar-height) + var(--hf-fig-space-2))`.
+- Shared `--hf-fig-bottom-bar-height: 44px` (`42px` at `<= 520px`) aligns `.hf-fig-canvas-viewport .canvas-quick-zoom` identically with `.floating-bottom-toolbar` (`0/0/0` delta inline; `8px` clean stack at `@container (max-width: 560px)` synced with `bottomToolbar.js`). Base `.canvas-quick-zoom` for `share-view.ejs` remains untouched.
 
 ---
 
@@ -59,70 +60,59 @@ Measured directly in Chromium (`before-report.json`):
 ### Created
 - `tests/stage23-4-floating-inspector-zoom.test.js`
 - `docs/stages/STAGE-23.4-FLOATING-RIGHT-PANEL-ZOOM-ALIGNMENT.md`
-- `docs/verification/stage-23.4/*` (`before-*.png`, `before-report.json`, `after-*.png`, `after-report.json` — 18 files total)
+- `docs/verification/stage-23.4/*` (before/after PNG captures & JSON reports — 18 files)
 
 ### Modified
-- `apps/web/public/css/tokens.css` — Added `--hf-fig-bottom-bar-height: 44px;`.
-- `apps/web/public/js/core/state.js` — Added independent `rightPanelOpen: true`.
-- `apps/web/views/pages/index.ejs` — Updated `workspace-toggle-btn` `aria-controls` to `"left-nav-panel left-sidebar-panel"`.
-- `apps/web/views/partials/topbar.ejs` — Upgraded right-panel toggle to persistent **`Layer`** button (icon + label on desktop, compact `32×32` icon on mobile `<= 900px`).
-- `apps/web/views/partials/right-inspector.ejs` — Exposed close `×` button across desktop and mobile (`panel-close-btn`, `data-right-panel-close`).
-- `apps/web/public/css/layout.css` — Converted `.hf-fig-inspector` and `.panel-resizer-right` to independent floating overlay elements; added `.topbar-layer-toggle-btn` and `.panel-close-btn` styles; refined `<= 900px` floating drawer geometry.
-- `apps/web/public/css/editor.css` — Aligned collapsed toggle inset to `12px`, compacted floating inspector header padding/gap, and synced `--hf-fig-bottom-bar-height: 42px` at `<= 520px`.
-- `apps/web/public/css/share-player.css` — Matched `.hf-fig-canvas-viewport .canvas-quick-zoom` visually and geometrically to `.floating-bottom-toolbar`; replaced `1080px`/`680px` stacking with `@container (max-width: 560px)`.
-- `apps/web/public/css/developer-mode.css` — Reset floating styles and hid `Layer` toggle inside Dev Mode `<= 740px` stacked layout.
-- `apps/web/public/js/components/bottomToolbar.js` — Synced `quickZoomStacked` threshold to `vpWidth <= 560`.
-- `apps/web/public/js/core/workspaceLayout.js` — Decoupled right panel visibility/resize from workspace collapse, added `lastDesktopRightOpen` restore across viewport transitions, `Escape` close + focus restoration, and `wheel` propagation stop.
-- `docs/ROADMAP.md` & `docs/CHANGELOG.md` — Recorded Stage 23.4 while preserving all prior stage statuses.
+- `apps/web/public/css/layout.css` — Desktop `visibility: hidden` slot preservation + `1px` resizer compensation + `--hf-fig-collapsed-right-slot` reservation + full-height Full-identical floating overlay CSS + removal of `.floating-layers-*` rules + mobile `<= 900px` drawer preservation.
+- `apps/web/public/js/core/workspaceLayout.js` — Added `measureDockedRightSlotWidth()` & `applyCollapsedRightSlot()`, synced `onWindowResize` fallback (`docked.rightWidth + 1`) & `--hf-fig-sidebar-width`, expanded `INTERACTIVE_POPOVER_SELECTOR`, added `document.body`/`document.documentElement` `focusin` guard, and removed duplicate `renderFloatingLayersList()`.
+- `apps/web/views/partials/right-inspector.ejs` — Removed `.floating-layers-section` / `[data-floating-layers-list]`; kept mobile-only `.panel-mobile-close-btn` (`<= 900px`) and identical Full-mode DOM.
+- `apps/web/public/css/tokens.css`, `apps/web/public/css/editor.css`, `apps/web/public/css/share-player.css`, `apps/web/public/css/developer-mode.css`, `apps/web/public/js/components/bottomToolbar.js`, `apps/web/public/js/core/state.js`, `apps/web/views/pages/index.ejs`, `apps/web/views/partials/topbar.ejs` — Floating state key, contextual topbar `Layers` trigger, Dev Mode stacking isolation, and Zoom Options alignment tokens/styles.
+- `docs/ROADMAP.md` & `docs/CHANGELOG.md` — Updated Stage 23.4 summary while keeping Stage 21–23.4 at `Implementation Complete — Pending Owner Verification`.
 
 ---
 
-## 5. Browser Verification (Chromium CDP `155.0.8059.12`)
+## 5. Geometry, Style Parity & Browser Verification (Chromium CDP)
 
-Before/after screenshots and JSON reports saved in [`docs/verification/stage-23.4/`](../verification/stage-23.4/).
+Artifacts saved in [`docs/verification/stage-23.4/`](../verification/stage-23.4/).
 
-- **Console Errors / Failed Requests / Overflow:** `0` console errors, `0` failed requests, `overflowX: false` across all 10 after-state captures.
-- **Scenario A (Workspace Collapsed):**
-  - `inspectorStayedOpenOnCollapse: true`
-  - `closedOnlyRightPanel: true`
-  - `reopenedWithLayerBtn: true`
-  - `viewportWidthDeltaToggleWhileCollapsed: 0` / `viewportXDeltaToggleWhileCollapsed: 0`
-  - `escapeClosedFocusedPanel: true` / `escapeRestoredFocusToLayerBtn: true`
-- **Scenario B (Edit Layer & Zoom Controls):**
-  - Selected `Primary Button (rectangle)` (`X: 120` → edited to `200`), switched to `Display Headline (text)`, switched back → `X` remained `200`.
-  - Quick Zoom controls: `74%` → Zoom In `93%` → Zoom Out `74%` → Fit `74%`.
-- **Scenario C (Open/Close/Reopen Panel):**
-  - `viewportWidthDeltaOnClose: 0`, `viewportXDeltaOnClose: 0`, `toolbarCenterYDeltaOnClose: 0`, `zoomCenterYDeltaOnClose: 0`, `viewportWidthDeltaOnReopen: 0`.
-- **Scenario D (Zoom Options Alignment):**
+- **Console Errors / Failed Requests / Horizontal Overflow:** `0` console errors, `0` failed requests, `overflowX: false` across all 10 captures; `hasInjectedFloatingLayers: false`.
 
-| Viewport | `tb` (`h / bottom / centerY`) | `qz` (`h / bottom / centerY`) | `bottomDelta` | `centerYDelta` | `heightDelta` | `inlineGap` |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `1440×900` (expanded & collapsed) | `44 / 888 / 866` | `44 / 888 / 866` | **`0`** | **`0`** | **`0`** | `265.5` / `414` |
-| `1280×800` | `44 / 788 / 766` | `44 / 788 / 766` | **`0`** | **`0`** | **`0`** | `185.5` |
-| `1024×768` | `44 / 756 / 734` | `44 / 756 / 734` | **`0`** | **`0`** | **`0`** | `57.5` |
-| `768×1024` | `44 / 1012 / 990` | `44 / 1012 / 990` | **`0`** | **`0`** | **`0`** | `50` |
-| `390×844` (stacked `< 560px`) | `42 / 832 / 811` | `42 / 782 / 761` | `-50` (8px gap above) | `-50` | **`0`** | stacked |
+### Editor, Canvas & Inspector Bounding-Box Comparison (`1440×900`, `/demo/frame`)
+
+| State | `canvasViewport` (`x, y, w×h`) | `inspector` (`x, y, w×h`) | `bottomToolbar` | `quickZoom` | Delta vs Mode A (`dx, dy, dw, dh`) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **A — Expanded (Full Mode)** | `297, 40, 898×860` | `1196, 40, 244×860` | `558, 844, 376×44` | `1077, 844, 106×44` | Baseline |
+| **B — Left Panel Collapsed** | `297, 40, 898×860` | Hidden (`visibility: hidden`) | `558, 844, 376×44` | `1077, 844, 106×44` | **`0, 0, 0, 0`** (all editor surfaces) |
+| **C — Collapsed + `Layers` Floating Open** | `297, 40, 898×860` | `1196, 40, 244×860` | `558, 844, 376×44` | `1077, 844, 106×44` | **`0, 0, 0, 0`** (canvas & inspector) |
+| **E — Expand Back to Full Mode** | `297, 40, 898×860` | `1196, 40, 244×860` | `558, 844, 376×44` | `1077, 844, 106×44` | **`0, 0, 0, 0`** |
+
+- **12/12 Computed Style Parity (`inspectorStyleMatchesFull` in `after-report.json`):** `backgroundColor` (`rgb(44, 44, 44)`), `borderLeft` (`1px solid rgba(255, 255, 255, 0.08)`), `borderTop`, `borderRight`, `borderBottom`, `borderRadius` (`0px`), `boxShadow` (`none`), `fontSize` (`12px`), `fontFamily`, `padding` (`0px`), `headerHeight` (`38px`), and `headerPadding` (`0px 6px 0px 8px`) match 100% identically (`layersBtnDisplay: "flex"` only in Mode B; `closeBtnDisplay: "none"` across all desktop scenarios A/B/C/E).
+- **Scenarios D (Interaction & Auto-Close):** Switching `Prototype`/`Frame` tabs (`tabProtoOpen: true`), re-clicking `Layers` (`reclickLayersStillOpen: true`), and editing `Primary Button` `X: 120 → 210` (`afterEditOpen: true`) all kept the panel open; outside topbar click (`closedOnOutsideTopbar: true`), empty collapsed left workspace click (`closedOnLeftEmptyClick: true`), and `Escape` (`floatingOpen: false, focusedLayers: true`) closed cleanly while preserving `Primary Button (rectangle)` (`X: 210`). Zoom `+`/`-`/`Fit` verified (`57% → 72% → 57%`).
+- **Scenario F (Responsive & Zoom Alignment):**
+
+| Viewport | `bottomToolbar` (`h / bottom`) | `quickZoom` (`h / bottom`) | `bottomDelta / centerYDelta / heightDelta` | Alignment Mode |
+| :--- | :---: | :---: | :---: | :---: |
+| `1440×900` (A, B, C, E) | `44 / 888` | `44 / 888` | `0 / 0 / 0` | inline (`gap: 143px`) |
+| `1280×800` | `44 / 788` | `44 / 788` | `0 / 0 / 0` | inline (`gap: 63px`) |
+| `1024×768` (expanded & collapsed) | `44 / 756` | `44 / 704` | `-52 / -52 / 0` | stacked `8px` above |
+| `768×1024` (drawer closed & open) | `44 / 1012` | `44 / 1012` | `0 / 0 / 0` | inline (`gap: 50px`) |
+| `390×844` (drawer closed & open) | `42 / 832` | `42 / 782` | `-50 / -50 / 0` | stacked `8px` above |
 
 ---
 
 ## 6. Automated Test Results
 
-- **Build (`npm run build`):** PASS.
-- **Stage 23.4 Test (`tests/stage23-4-floating-inspector-zoom.test.js`):** **`2/2` PASS**.
-- **Full Suite (`npm test`):** **`412/417` PASS** (`5` failures — **none** caused by regressions; all 5 are pre-existing or superseded docked-panel test contracts kept **unmodified** per repository rules):
-  1. `tests/navigation-toolbar.test.js:186` — expects old `aria-controls="left-nav-panel left-sidebar-panel right-inspector-panel"` (superseded: collapse toggle now controls left chrome only).
-  2. `tests/stage18-5-ui-refinement.test.js:667` — expects docked narrow `rightWidth <= 304` (superseded: floating right panel clamps independently to `viewportWidth - 24`).
-  3. `tests/workspace-panels.test.js:209` — expects docked `leftWidth + rightWidth <= 960 - 56 - minCanvasWidth` (superseded: floating overlay takes `0px` of flex space).
-  4. `tests/workspace-panels.test.js:334` — expects coupled collapse `inspectorEl.classList.contains('is-collapsed') === true` (superseded: Stage 23.4 requires independent right panel visibility).
-  5. `tests/stage18-6-image-crop-topbar.test.js` — pre-existing Preview `engines.node` mismatch (`>=22.0.0` vs `>=26.15.1`).
+- **`npm run build`:** PASS (`311` JavaScript modules clean).
+- **Stage 23.4 + Targeted Suites (`stage23-4`, `workspace-panels`, `navigation-toolbar`, `stage23-responsive`, `stage18-5-ui-refinement`):** **`16/16` PASS** (zero old tests modified).
+- **Full Suite (`npm test`):** **`416/417` PASS** (sole failure: pre-existing `tests/stage18-6-image-crop-topbar.test.js` Preview `engines.node` mismatch `>=22.0.0` vs `>=26.15.1`).
 
 ---
 
 ## 7. Known Limitations / Pending Manual Verification
 
-1. **Authenticated Server Autosave Persistence Check:** Browser verification ran on `/demo/frame` (session-only sandbox). Layer edits persisted cleanly in-memory across layer switches; authenticated SQLite autosave persistence was not exercised directly in headless Chromium (covered by existing automated persistence suites).
-2. **Real-Device Touch & Trackpad Feel:** Mobile drawer slide/scroll ergonomics, trackpad scroll inside the floating inspector, and Dev Mode `<= 740px` stacked visual check on real phones/tablets remain pending manual review.
-3. **Owner Sign-Off:** Explicit visual approval and STB HG680P (`Node.js 26.15.1`) sign-off remain pending.
+1. **Authenticated SQLite Autosave:** Browser verification ran on `/demo/frame` (volatile in-memory sandbox). Edits persisted cleanly in memory across outside closes; authenticated SQLite autosave was not tested directly in headless Chromium.
+2. **Real-Device Touch, Trackpad & Dev Mode `<= 740px`:** Physical mobile drawer touch gestures, trackpad scrolling inside the floating overlay, and Dev Mode `<= 740px` manual checks remain pending.
+3. **Owner Sign-Off & Target Hardware:** Explicit owner approval and STB HG680P (`Node.js 26.15.1`) verification remain pending.
 
 ---
 

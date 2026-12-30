@@ -122,16 +122,16 @@
 
     <button
       type="button"
-      class="topbar-layer-toggle-btn"
+      class="icon-btn topbar-mobile-panel-btn topbar-layers-trigger"
       data-action="toggle-mobile-right-panel"
-      data-right-panel-toggle
-      aria-expanded="true"
+      data-layers-overlay-trigger
+      aria-expanded="false"
       aria-controls="right-inspector-panel"
-      aria-label="Toggle Layer properties panel"
-      data-tooltip="Layer properties"
+      aria-label="Layers"
+      data-tooltip="Layers"
     >
       <svg class="icon icon-sm" aria-hidden="true"><use href="#ico-filter-all" /></svg>
-      <span class="topbar-layer-toggle-label">Layer</span>
+      <span class="topbar-layers-trigger-label">Layers</span>
     </button>
 
     <%- include('../components/icon-button', {
