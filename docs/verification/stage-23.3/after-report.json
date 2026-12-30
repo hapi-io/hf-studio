@@ -1,0 +1,373 @@
+{
+  "phase": "after",
+  "pages": [
+    {
+      "label": "Files Grid Desktop",
+      "shot": "after-files-grid-desktop.png",
+      "title": "All Projects — HF Studio",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        },
+        {
+          "rel": "shortcut icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        }
+      ],
+      "ogImage": "/assets/hf-studio-logo.png",
+      "ogSite": "HF Studio",
+      "brokenImgs": [],
+      "wtfLogo": null,
+      "hfcLogo": null,
+      "overflowX": false
+    },
+    {
+      "label": "Files List Desktop",
+      "shot": "after-files-list-desktop.png",
+      "title": "All Projects — HF Studio",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        },
+        {
+          "rel": "shortcut icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        }
+      ],
+      "ogImage": "/assets/hf-studio-logo.png",
+      "ogSite": "HF Studio",
+      "brokenImgs": [],
+      "wtfLogo": null,
+      "hfcLogo": null,
+      "overflowX": false
+    },
+    {
+      "label": "Files Frame Workspace",
+      "shot": "after-files-frame-workspace.png",
+      "title": "HF Frame — HF Studio",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        },
+        {
+          "rel": "shortcut icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        }
+      ],
+      "ogImage": "/assets/hf-studio-logo.png",
+      "ogSite": "HF Studio",
+      "brokenImgs": [],
+      "wtfLogo": null,
+      "hfcLogo": null,
+      "overflowX": false
+    },
+    {
+      "label": "Files Settings",
+      "shot": "after-files-settings.png",
+      "title": "Account Settings — HF Studio",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        },
+        {
+          "rel": "shortcut icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        }
+      ],
+      "ogImage": "/assets/hf-studio-logo.png",
+      "ogSite": "HF Studio",
+      "brokenImgs": [],
+      "wtfLogo": null,
+      "hfcLogo": null,
+      "overflowX": false
+    },
+    {
+      "label": "Files Recent",
+      "shot": "after-files-recent.png",
+      "title": "Recent — HF Studio",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        },
+        {
+          "rel": "shortcut icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        }
+      ],
+      "ogImage": "/assets/hf-studio-logo.png",
+      "ogSite": "HF Studio",
+      "brokenImgs": [],
+      "wtfLogo": null,
+      "hfcLogo": null,
+      "overflowX": false
+    },
+    {
+      "label": "Files Trash",
+      "shot": "after-files-trash.png",
+      "title": "Trash — HF Studio",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        },
+        {
+          "rel": "shortcut icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        }
+      ],
+      "ogImage": "/assets/hf-studio-logo.png",
+      "ogSite": "HF Studio",
+      "brokenImgs": [],
+      "wtfLogo": null,
+      "hfcLogo": null,
+      "overflowX": false
+    },
+    {
+      "label": "Files Grid Mobile",
+      "shot": "after-files-grid-mobile.png",
+      "title": "All Projects — HF Studio",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        },
+        {
+          "rel": "shortcut icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "/assets/hf-studio-logo.png?v=23.3.0"
+        }
+      ],
+      "ogImage": "/assets/hf-studio-logo.png",
+      "ogSite": "HF Studio",
+      "brokenImgs": [],
+      "wtfLogo": null,
+      "hfcLogo": null,
+      "overflowX": false
+    },
+    {
+      "label": "HF Frame Editor (Desktop)",
+      "shot": "after-editor-web-to-frame-desktop.png",
+      "title": "Landing Concept — HF Frame — Design Editor",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png"
+        },
+        {
+          "rel": "shortcut icon",
+          "href": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png"
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png"
+        }
+      ],
+      "ogImage": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+      "ogSite": "HF Frame",
+      "brokenImgs": [],
+      "wtfLogo": {
+        "src": "/assets/hf-studio-logo.png?v=23.3.0",
+        "nw": 1024,
+        "nh": 1024,
+        "w": 18,
+        "h": 18
+      },
+      "hfcLogo": null,
+      "overflowX": false
+    },
+    {
+      "label": "Demo Web to Frame (Desktop)",
+      "shot": "after-web-to-frame-card-desktop.png",
+      "title": "HF Frame Demo — HF Studio",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png"
+        },
+        {
+          "rel": "shortcut icon",
+          "href": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png"
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png"
+        }
+      ],
+      "ogImage": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+      "ogSite": "HF Frame",
+      "brokenImgs": [],
+      "wtfLogo": {
+        "src": "/assets/hf-studio-logo.png?v=23.3.0",
+        "nw": 1024,
+        "nh": 1024,
+        "w": 18,
+        "h": 18
+      },
+      "hfcLogo": null,
+      "overflowX": false
+    },
+    {
+      "label": "Demo Web to Frame (Mobile)",
+      "shot": "after-web-to-frame-card-mobile.png",
+      "title": "HF Frame Demo — HF Studio",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png"
+        },
+        {
+          "rel": "shortcut icon",
+          "href": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png"
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png"
+        }
+      ],
+      "ogImage": "/assets/aistudio/Glossy_Gradient_Ribbon_Emblem_5668a563.png",
+      "ogSite": "HF Frame",
+      "brokenImgs": [],
+      "wtfLogo": {
+        "src": "/assets/hf-studio-logo.png?v=23.3.0",
+        "nw": 1024,
+        "nh": 1024,
+        "w": 18,
+        "h": 18
+      },
+      "hfcLogo": null,
+      "overflowX": false
+    },
+    {
+      "label": "Docs Web to Frame (Dark)",
+      "shot": "after-docs-web-to-frame-dark.png",
+      "title": "Importing Websites with Web to Frame — HF Studio Documentation",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/hf-studio-logo.png"
+        },
+        {
+          "rel": "shortcut icon",
+          "href": "/assets/hf-studio-logo.png"
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "/assets/hf-studio-logo.png"
+        }
+      ],
+      "ogImage": "/assets/hf-studio-logo.png",
+      "ogSite": "HF Studio",
+      "brokenImgs": [],
+      "wtfLogo": null,
+      "hfcLogo": null,
+      "overflowX": false
+    },
+    {
+      "label": "Docs Web to Frame (Light)",
+      "shot": "after-docs-web-to-frame-light.png",
+      "title": "Importing Websites with Web to Frame — HF Studio Documentation",
+      "iconLinks": [
+        {
+          "rel": "icon",
+          "href": "/assets/hf-studio-logo.png"
+        },
+        {
+          "rel": "shortcut icon",
+          "href": "/assets/hf-studio-logo.png"
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "/assets/hf-studio-logo.png"
+        }
+      ],
+      "ogImage": "/assets/hf-studio-logo.png",
+      "ogSite": "HF Studio",
+      "brokenImgs": [],
+      "wtfLogo": null,
+      "hfcLogo": null,
+      "overflowX": false
+    },
+    {
+      "label": "HF Capture Popup (Dark)",
+      "shot": "after-hf-capture-popup-dark.png",
+      "title": "HF Capture",
+      "iconLinks": [],
+      "ogImage": null,
+      "ogSite": null,
+      "brokenImgs": [],
+      "wtfLogo": null,
+      "hfcLogo": {
+        "src": "../assets/icon-48.png",
+        "nw": 48,
+        "nh": 48,
+        "w": 20,
+        "h": 20
+      },
+      "overflowX": false
+    },
+    {
+      "label": "HF Capture Popup (Light)",
+      "shot": "after-hf-capture-popup-light.png",
+      "title": "HF Capture",
+      "iconLinks": [],
+      "ogImage": null,
+      "ogSite": null,
+      "brokenImgs": [],
+      "wtfLogo": null,
+      "hfcLogo": {
+        "src": "../assets/icon-48.png",
+        "nw": 48,
+        "nh": 48,
+        "w": 20,
+        "h": 20
+      },
+      "overflowX": false
+    },
+    {
+      "label": "HF Capture Icons Sheet",
+      "shot": "after-hf-capture-icons-sheet.png",
+      "title": "",
+      "iconLinks": [],
+      "ogImage": null,
+      "ogSite": null,
+      "brokenImgs": [],
+      "wtfLogo": null,
+      "hfcLogo": null,
+      "overflowX": false
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": []
+}

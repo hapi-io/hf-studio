@@ -1,4 +1,4 @@
-<%- include('../layouts/head', { title }) %>
+<%- include('../layouts/head', { title, ogSiteName: 'HF Studio', brandImage: '/assets/hf-studio-logo.png', faviconUrl: '/assets/hf-studio-logo.png?v=23.3.0' }) %>
 
 <div class="workspace-shell">
   <%- include('../partials/workspace-sidebar', { activeView: 'settings', activeFolder: null, folders, trashedCount: stats.trashed, studioBrand, studioProducts, productCounts, activeProductId: '' }) %>

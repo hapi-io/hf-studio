@@ -4268,11 +4268,29 @@
   min-width: 0;
 }
 
+.wtf-ext-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wtf-ext-logo {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
 .wtf-ext-title {
   margin: 0;
   font-size: var(--hf-fig-text-xs);
   font-weight: var(--hf-fig-weight-semibold);
   color: var(--hf-fig-text-default);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .wtf-ext-version {

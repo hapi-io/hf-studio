@@ -853,6 +853,9 @@ function renderWorkspaceError(req, res, err, {
   res.status(status).render(viewTemplate, {
     ...meta,
     ...model,
+    ogSiteName: 'HF Studio',
+    brandImage: '/assets/hf-studio-logo.png',
+    faviconUrl: '/assets/hf-studio-logo.png?v=23.3.0',
     errorRetryUrl: retryUrl,
   });
 }
@@ -926,6 +929,9 @@ function renderSettingsPage(req, res, { status = 200, error = null, success = nu
 
   res.status(status).render('pages/settings', {
     title: 'Account Settings — HF Studio',
+    ogSiteName: 'HF Studio',
+    brandImage: '/assets/hf-studio-logo.png',
+    faviconUrl: '/assets/hf-studio-logo.png?v=23.3.0',
     folders,
     studioBrand: HF_STUDIO_BRAND,
     studioProducts: buildUserScopedProducts(userId),
@@ -1167,7 +1173,7 @@ webRouter.get(`/files/${USER_ROUTE_PARAM}/trash`, requireAuth, requireWorkspaceU
   try {
     const model = buildFilesViewModel(req, { view: 'trash' });
     res.render('pages/files', {
-      title: 'Trash — HF Frame',
+      title: 'Trash — HF Studio',
       heading: 'Trash',
       subtitle: 'Restore deleted folders and projects or remove them permanently.',
       ...model,
@@ -1189,7 +1195,7 @@ webRouter.get(`/files/${USER_ROUTE_PARAM}/trash/folder/:folderParam`, requireAut
 
     if (!isValidUuid(param)) {
       res.status(404).render('pages/not-found', {
-        title: 'Folder Not Found — HF Frame',
+        title: 'Folder Not Found — HF Studio',
         path: req.originalUrl,
       });
       return;
@@ -1198,7 +1204,7 @@ webRouter.get(`/files/${USER_ROUTE_PARAM}/trash/folder/:folderParam`, requireAut
     const folder = getFolderByUuid(userId, param);
     if (!folder || !folder.isTrashed) {
       res.status(404).render('pages/not-found', {
-        title: 'Folder Not Found — HF Frame',
+        title: 'Folder Not Found — HF Studio',
         path: req.originalUrl,
       });
       return;
@@ -1219,7 +1225,7 @@ webRouter.get(`/files/${USER_ROUTE_PARAM}/trash/folder/:folderParam`, requireAut
     });
 
     res.render('pages/files', {
-      title: `${folder.name} (Trash) — HF Frame`,
+      title: `${folder.name} (Trash) — HF Studio`,
       heading: folder.name,
       subtitle: 'Trashed folder contents — restore or delete permanently.',
       ...model,
@@ -1260,7 +1266,7 @@ webRouter.get(`/files/${USER_ROUTE_PARAM}/folder/:folderParam`, requireAuth, req
 
     if (!isValidUuid(param)) {
       res.status(404).render('pages/not-found', {
-        title: 'Folder Not Found — HF Frame',
+        title: 'Folder Not Found — HF Studio',
         path: req.originalUrl,
       });
       return;
@@ -1269,7 +1275,7 @@ webRouter.get(`/files/${USER_ROUTE_PARAM}/folder/:folderParam`, requireAuth, req
     const folder = getFolderByUuid(userId, param);
     if (!folder) {
       res.status(404).render('pages/not-found', {
-        title: 'Folder Not Found — HF Frame',
+        title: 'Folder Not Found — HF Studio',
         path: req.originalUrl,
       });
       return;
@@ -1301,7 +1307,7 @@ webRouter.get(`/files/${USER_ROUTE_PARAM}/folder/:folderParam`, requireAuth, req
     });
 
     res.render('pages/files', {
-      title: `${folder.name} — HF Frame`,
+      title: `${folder.name} — HF Studio`,
       heading: folder.name,
       subtitle: 'Folder workspace',
       ...model,
